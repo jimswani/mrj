@@ -979,6 +979,14 @@ html.staff .gh-edit{display:none!important}
 #sChips .chip.off{border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad);border-style:dashed}
 #sChips .chip.off[aria-pressed=true]{background:var(--bad);color:#fff;border-style:solid}
 #sChips .chip.todo{border-style:dashed;opacity:.75}
+
+/* ===== v7.9: empty / duplicate groups ===== */
+.g-empty{display:grid;gap:8px}
+.ge-r{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px dashed var(--line)}
+.ge-r:last-of-type{border-bottom:0}
+.ge-r .nt{flex:1;min-width:0;display:grid}.ge-r .nt b{font-size:14px}.ge-r .nt small{font-size:12px;color:var(--muted)}
+.ge-dup{font-style:normal;font-size:11px;font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:999px;padding:2px 8px;margin-inline-start:4px}
+#grpSave:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -1156,7 +1164,7 @@ html.staff .gh-edit{display:none!important}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v7.8</p>
+    <p class="ver">MR-J · v7.9</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1733,9 +1741,18 @@ function renderGroupsView(){
   yrs.forEach(y=>{const G=L.filter(g=>!y||yearOfG(g)===y);if(!G.length)return;if(y)h+=`<div class="sec">${YEARS[y]}<button class="sec-all" type="button" data-gv="y${y}">كل طلبة ${YSHORT[y]} ‹</button></div>`;h+=`<div class="g-list">${G.map(card).join("")}</div>`});
   const none=all.filter(s=>grpOf(s)==="none");if(none.length)h+=`<button class="g-all" type="button" data-gv="none"><span class="ic warn">!</span><span><b>${fmt(none.length)} من غير مجموعة</b><small>دوس وحطهم في مجموعاتهم</small></span><span class="go">‹</span></button>`;
   if(own)h+=`<button class="h-cta ghost" type="button" data-gv="+">+ مجموعة جديدة</button>`;
+  /* groups nobody is in (e.g. copies made by mistake) — one place to clean them */
+  const used=new Set([...students.values()].map(s=>s.groupId).filter(Boolean)),empty=own?grpList().filter(g=>!used.has(g.id)):[];
+  if(empty.length){const nm=g=>String(g.name||"").trim(),dup=g=>grpList().some(x=>x.id!==g.id&&nm(x)===nm(g));
+    h+=`<div class="sec">مجاميع مافيهاش طلبة<small>${fmt(empty.length)}</small></div><div class="hc-card g-empty">${empty.map(g=>`<div class="ge-r"><span class="nt"><b>${esc(g.name)}${dup(g)?' <em class="ge-dup">مكررة</em>':""}</b><small>${multiYear()?YSHORT[yearOfG(g)]+" · ":""}${esc(schedTxt(g)||"من غير مواعيد")}</small></span><button class="del sm" type="button" data-gdel="${esc(g.id)}">امسح</button></div>`).join("")}
+      <p class="hint" style="margin:6px 0 0">لو المجموعة دي اتعملت بالغلط أو اتكررت، امسحها. المجموعة اللي فيها طلبة مش هتظهر هنا.</p></div>`}
   setH($("#groupsView"),h);
 }
-$("#groupsView").addEventListener("click",e=>{const b=e.target.closest("[data-gv]");if(!b)return;const v=b.dataset.gv;
+$("#groupsView").addEventListener("click",async e=>{const d=e.target.closest("[data-gdel]");
+  if(d){const id=d.dataset.gdel;if([...students.values()].some(s=>s.groupId===id)){toast("المجموعة دي فيها طلبة");return}
+    if(!d.classList.contains("confirm")){d.classList.add("confirm");d.textContent="متأكد؟";setTimeout(()=>{if(d.isConnected){d.classList.remove("confirm");d.textContent="امسح"}},3000);return}
+    d.disabled=true;const g=groups.get(id);groups.delete(id);if(grp===id){grp="all";lsSet("grp","all")}render();db.doc("groups/"+id).delete().then(()=>toast("اتمسحت «"+(g?g.name:"")+"»"),()=>{if(g)groups.set(id,g);render();toast("ماتمسحتش، جرّب تاني")});return}
+  const b=e.target.closest("[data-gv]");if(!b)return;const v=b.dataset.gv;
   if(v==="+"){grp="all";setView("pay");grpMode="add";moving=null;render();setTimeout(()=>{$("#grpName").focus();$("#grpEdit").scrollIntoView({block:"center"})},60);return}
   if(v==="none"){grp="none";lsSet("grp","none");setView("pay");return}
   grp=v;lsSet("grp",v);autoGrp=false;moving=null;grpMode=null;groupSession();setView("att")});
@@ -2114,11 +2131,22 @@ function autoOpen(force){const t=turnGroup();if(!t)return false;
   return true}
 setInterval(()=>{if(db&&autoGrp&&!isTyping()&&$("#addModal").hidden&&$("#modal").hidden)autoOpen()},60000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=Date.now();return}if(db&&groups.size&&Date.now()-hiddenAt>10*60000)autoOpen(true)});
-$("#grpSave").onclick=async()=>{const v=$("#grpName").value.trim();if(!v){$("#grpName").focus();return}if(!db)return;
-  const days=editDays.slice(),time=$("#grpTime").value||"";
-  try{if(grpMode==="edit"){await db.doc("groups/"+grp).update({name:v,days,time,year:editYear});const g=groups.get(grp);if(g)Object.assign(g,{name:v,days,time,year:editYear});toast("اتحفظ")}
-    else{const r=await db.collection("groups").add({name:v,days,time,year:editYear,createdAt:Date.now()});grp=r.id;lsSet("grp",grp);lsSet("lastGrp",grp);toast("اتعملت المجموعة")}
-    grpMode=null;$("#grpName").dataset.k="";if(document.activeElement)document.activeElement.blur();render()}catch(e){toast("ماتحفظش، جرّب تاني")}};
+/* v7.9: one tap = one save. Editing never makes a new group; the form closes at once even on a slow connection
+   (Firebase keeps the change and sends it when the internet comes back), and a second tap does nothing */
+let grpSaving=false;
+$("#grpSave").onclick=()=>{if(grpSaving)return;const mode=grpMode,gid=grp,v=$("#grpName").value.trim();if(!v){$("#grpName").focus();return}if(!db)return;
+  if(mode!=="edit"&&mode!=="add")return;
+  const days=editDays.slice(),time=$("#grpTime").value||"",year=editYear,norm=t=>String(t||"").replace(/\s+/g," ").trim();
+  if(mode==="edit"&&!groups.get(gid)){toast("المجموعة دي مش موجودة");return}
+  if(mode==="add"){const same=[...groups.values()].find(g=>norm(g.name)===norm(v)&&yearOfG(g)===year);
+    if(same){toast("فيه مجموعة بنفس الاسم دي أصلاً، فتحتهالك");grp=same.id;lsSet("grp",grp);grpMode=null;$("#grpName").dataset.k="";render();return}}
+  grpSaving=true;const b=$("#grpSave");b.disabled=true;hap();
+  const done=ok=>{grpSaving=false;b.disabled=false;if(!ok)toast("ماتحفظش، جرّب تاني")};
+  if(mode==="edit"){const g=groups.get(gid);Object.assign(g,{name:v,days,time,year});db.doc("groups/"+gid).update({name:v,days,time,year}).then(()=>done(true),()=>done(false));toast("اتحفظ ✓")}
+  else{const ref=db.collection("groups").doc();groups.set(ref.id,{id:ref.id,name:v,days,time,year,createdAt:Date.now()});ref.set({name:v,days,time,year,createdAt:Date.now()}).then(()=>done(true),()=>{groups.delete(ref.id);done(false);render()});
+    grp=ref.id;lsSet("grp",grp);lsSet("lastGrp",grp);toast("اتعملت المجموعة ✓")}
+  setTimeout(()=>{if(grpSaving){grpSaving=false;b.disabled=false}},4000);
+  grpMode=null;$("#grpName").dataset.k="";if(document.activeElement)document.activeElement.blur();render()};
 $("#grpName").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#grpSave").click()}});
 $("#grpDel").onclick=async()=>{if(!confirmGrp){confirmGrp=true;render();return}confirmGrp=false;const id=grp;
   try{await Promise.all([...students.values()].filter(s=>s.groupId===id).map(s=>db.doc("students/"+s.id).update({groupId:null})));await db.doc("groups/"+id).delete();grp="all";lsSet("grp","all");grpMode=null;toast("اتمسحت المجموعة");if(view==="att"||view==="grades")setView("groups")}catch(e){toast("ماتمسحتش، جرّب تاني")}};
