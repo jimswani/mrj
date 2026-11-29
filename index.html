@@ -968,6 +968,12 @@ html.staff .gh-edit{display:none!important}
 .rchips::-webkit-scrollbar{display:none}
 .rchips .chip{white-space:nowrap;flex:none;height:36px;display:inline-flex;align-items:center;gap:4px;padding:6px 13px;font-size:14px;min-width:0}
 .rchips .chip.cur{background:var(--accent);border-color:var(--accent);color:var(--btn-ink)}
+
+/* ===== v7.7: clear a wrong attendance day ===== */
+.atthint{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.atthint span{flex:1;min-width:180px}
+.att-clr{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--bad) 55%,transparent);background:none;color:var(--bad);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.att-clr.confirm{background:var(--bad);color:#fff;border-style:solid}
 </style>
 </head>
 <body>
@@ -1145,7 +1151,7 @@ html.staff .gh-edit{display:none!important}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v7.6</p>
+    <p class="ver">MR-J · v7.7</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1409,7 +1415,7 @@ function renderHeader(list){
     const a=curAtt();let p=0,ab=0;list.forEach(s=>{const m=a.marks[s.id];if(m==="p")p++;else if(m==="a")ab++});
     heroSet({v:"att",cls:"att",t:"حصة "+dayLabel(session),b:(p||ab)?`${fmt(p)} حاضر`:"لسه متسجلش",soft:!(p||ab),pct:list.length?p/list.length*100:0,l:`من ${fmt(list.length)} طالب · حصص الشهر ${fmt(sessionsCount())}`,
       chips:(p||ab)?`<span class="hc ok"><b>${fmt(p)}</b>حاضر</span><span class="hc bad"><b>${fmt(ab)}</b>غايب</span>${list.length-p-ab?`<span class="hc"><b>${fmt(list.length-p-ab)}</b>لسه</span>`:""}`:`<span class="hc">دوس «الكل حاضر» أو على الغايب على طول</span>`});
-    setH($("#attStart"),!list.length||isLocked()?"":!(p||ab)?`<div class="att-start"><p><b>ابدأ الحضور</b>الكل هيتسجّل حاضر، وانت تدوس على الغايب بس</p><button class="btn" type="button" data-start="1">الكل حاضر</button></div>`:`<p class="atthint">دوس على الطالب الغايب بس · لو غلطت دوس «تراجع» تحت</p>`);
+    setH($("#attStart"),!list.length||isLocked()?"":!(p||ab)?`<div class="att-start"><p><b>ابدأ الحضور</b>الكل هيتسجّل حاضر، وانت تدوس على الغايب بس</p><button class="btn" type="button" data-start="1">الكل حاضر</button></div>`:`<div class="atthint"><span>دوس على الطالب: حاضر ← غايب ← يتشال تسجيله · لو غلطت دوس «تراجع» تحت</span><button class="att-clr" type="button" data-clear="1">🗑 امسح الحصة دي${groups.get(grp)?" من "+esc(groups.get(grp).name):""}</button></div>`);
     setH(t,(p||ab)?`<strong>${fmt(p)}</strong> حاضر من ${fmt(list.length)} · غاب ${fmt(ab)} · حصص الشهر ${fmt(sessionsCount())}`:`لسه متسجلش حضور ${dayLabel(session)}`);
     meter.style.width=list.length?(p/list.length*100)+"%":"0";
   }else{
@@ -1897,9 +1903,10 @@ const onAct=async ev=>{
     else if(act==="att"){
       const a=curAtt(),L=baseList(),fresh=!L.some(x=>a.marks[x.id]),before={...a.marks};
       if(fresh)L.forEach(x=>{a.marks[x.id]="p"});
-      const m=a.marks[id]||"",nx=m==="p"?"a":"p";a.marks[id]=nx;popId=id;popAt=Date.now();saveAtt(a);render();hap(nx==="a"?18:10);
+      /* حاضر ← غايب ← مش متسجّل (يتشال) ← حاضر */
+      const m=a.marks[id]||"",nx=m==="p"?"a":m==="a"?"":"p";if(nx)a.marks[id]=nx;else delete a.marks[id];popId=id;popAt=Date.now();saveAtt(a);render();hap(nx==="a"?18:10);
       const first=s.name.split(" ")[0];
-      showSnack(fresh?`الكل اتسجّل حاضر و${first} غايب`:nx==="a"?`${first} اتسجّل غايب`:`${first} رجع حاضر`,[{label:"تراجع",pri:1,fn:()=>{const c=curAtt();c.marks={...before};saveAtt(c);render()}}],5000);
+      showSnack(fresh?`الكل اتسجّل حاضر و${first} غايب`:nx==="a"?`${first} اتسجّل غايب`:nx===""?`اتشال تسجيل ${first} من الحصة دي`:`${first} اتسجّل حاضر`,[{label:"تراجع",pri:1,fn:()=>{const c=curAtt();c.marks={...before};saveAtt(c);render()}}],5000);
     }else if(act==="open"){if(ROLE==="staff")return;openSheet(id)}
     else if(act==="leave"){showSnack(`${s.name} ساب من إمتى؟`,[{label:"من الشهر ده",pri:1,fn:()=>setLeft(id,month)},{label:"من الشهر الجاي",fn:()=>setLeft(id,shiftMonth(month,1))},{label:"لأ",fn:()=>{}}],10000)}
     else if(act==="unleave"){await setLeft(id,null)}
@@ -1963,7 +1970,12 @@ $("#allP").onclick=()=>startAtt(false);
 function startAtt(auto){if(isLocked()){if(!auto)lockedToast();return}const a=curAtt(),L=baseList();if(!L.length)return;
   if(auto&&L.some(s=>a.marks[s.id]))return;const before={...a.marks};let n=0;L.forEach(s=>{if(!a.marks[s.id]){a.marks[s.id]="p";n++}});if(!n)return;
   saveAtt(a);render();hap();showSnack("اتسجّل الكل حاضر · دوس على الغايب بس",[{label:"تراجع",pri:1,fn:()=>{const c=curAtt();c.marks={...before};saveAtt(c);render()}}],6000)}
-$("#attStart").addEventListener("click",e=>{if(e.target.closest("[data-start]"))startAtt(false)});
+$("#attStart").addEventListener("click",e=>{if(e.target.closest("[data-start]")){startAtt(false);return}
+  const c=e.target.closest("[data-clear]");if(!c)return;if(isLocked()){lockedToast();return}
+  if(!c.classList.contains("confirm")){c.classList.add("confirm");c.textContent="متأكد؟ دوس تاني تمسح حضور وغياب اليوم ده";setTimeout(()=>{if(c.isConnected){c.classList.remove("confirm");render()}},4000);return}
+  /* removes this day's marks only for the students shown (this group), other groups on the same day stay */
+  const a=curAtt(),before={...a.marks},L=baseList();let n=0;L.forEach(x=>{if(a.marks[x.id]){delete a.marks[x.id];n++}});if(!n)return;
+  saveAtt(a);render();hap(20);showSnack(`اتمسحت الحصة: ${fmt(n)} طالب مابقاش ليهم حضور أو غياب يوم ${dayLabel(a.date)}`,[{label:"تراجع",pri:1,fn:()=>{const c2=curAtt();c2.marks={...before};saveAtt(c2);render()}}],7000)});
 
 /* month summary image */
 async function makeMonthImage(){
