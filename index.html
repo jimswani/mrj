@@ -974,6 +974,11 @@ html.staff .gh-edit{display:none!important}
 .atthint span{flex:1;min-width:180px}
 .att-clr{flex:none;min-height:36px;padding:0 12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--bad) 55%,transparent);background:none;color:var(--bad);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .att-clr.confirm{background:var(--bad);color:#fff;border-style:solid}
+
+/* ===== v7.8: each group's own days ===== */
+#sChips .chip.off{border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad);border-style:dashed}
+#sChips .chip.off[aria-pressed=true]{background:var(--bad);color:#fff;border-style:solid}
+#sChips .chip.todo{border-style:dashed;opacity:.75}
 </style>
 </head>
 <body>
@@ -1151,7 +1156,7 @@ html.staff .gh-edit{display:none!important}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v7.7</p>
+    <p class="ver">MR-J · v7.8</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1323,7 +1328,18 @@ function pctOf(g,id){const m=monthScore(g,id);return m?m.pct:null}
 function saveDoc(d){const doc={month:d.month,exams:d.exams};grades.set(d.month,doc);queueSet("grades/"+d.month,doc)}
 function curAtt(){const a=att.get(session);return a?{...a,marks:{...(a.marks||{})}}:{date:session,month,marks:{}}}
 function saveAtt(a){att.set(a.date,a);queueSet("attendance/"+a.date,a)}
-const sessionsCount=()=>[...att.values()].filter(d=>d.marks&&Object.keys(d.marks).length).length;
+/* v7.8: each group reads only its own days — the days it meets (up to today) + any day its students were marked */
+function sessInfo(){const list=baseList(),ids=new Set(list.map(s=>s.id)),g=groups.get(grp),days=g&&(g.days||[]).length?g.days:null;
+  const marked=[...att.keys()].filter(d=>{const m=(att.get(d)||{}).marks||{};return d.slice(0,7)===month&&Object.keys(m).some(id=>ids.has(id))});
+  const sched=[];if(days){const[y,mo]=month.split("-").map(Number),dim=new Date(y,mo,0).getDate(),today=todayStr();
+    for(let d=1;d<=dim;d++){const ds=month+"-"+pad(d);if(ds>today)break;if(days.includes(new Date(y,mo-1,d).getDay()))sched.push(ds)}}
+  const off=days?marked.filter(d=>!days.includes(new Date(d+"T12:00").getDay())):[];
+  return{marked,sched,off,all:[...new Set([...sched,...marked])].sort()}}
+const sessionsCount=()=>sessInfo().marked.length;
+/* opening a group on a day it doesn't meet → its last meeting day */
+function groupSession(){const g=groups.get(grp);if(!g||!(g.days||[]).length)return;const t=todayStr();
+  if(month===curKey()&&g.days.includes(new Date(t+"T12:00").getDay())){session=t;return}
+  const S=sessInfo().sched;if(S.length)session=S[S.length-1]}
 function monthAtt(id){let p=0,a=0;for(const d of att.values()){const m=d.marks&&d.marks[id];if(m==="p")p++;else if(m==="a")a++}return{p,a,n:p+a}}
 function studentInfo(s){
   const st=monthAtt(s.id),g=grades.get(month),m=monthScore(g,s.id),p=pays.get(s.id);
@@ -1415,7 +1431,7 @@ function renderHeader(list){
     const a=curAtt();let p=0,ab=0;list.forEach(s=>{const m=a.marks[s.id];if(m==="p")p++;else if(m==="a")ab++});
     heroSet({v:"att",cls:"att",t:"حصة "+dayLabel(session),b:(p||ab)?`${fmt(p)} حاضر`:"لسه متسجلش",soft:!(p||ab),pct:list.length?p/list.length*100:0,l:`من ${fmt(list.length)} طالب · حصص الشهر ${fmt(sessionsCount())}`,
       chips:(p||ab)?`<span class="hc ok"><b>${fmt(p)}</b>حاضر</span><span class="hc bad"><b>${fmt(ab)}</b>غايب</span>${list.length-p-ab?`<span class="hc"><b>${fmt(list.length-p-ab)}</b>لسه</span>`:""}`:`<span class="hc">دوس «الكل حاضر» أو على الغايب على طول</span>`});
-    setH($("#attStart"),!list.length||isLocked()?"":!(p||ab)?`<div class="att-start"><p><b>ابدأ الحضور</b>الكل هيتسجّل حاضر، وانت تدوس على الغايب بس</p><button class="btn" type="button" data-start="1">الكل حاضر</button></div>`:`<div class="atthint"><span>دوس على الطالب: حاضر ← غايب ← يتشال تسجيله · لو غلطت دوس «تراجع» تحت</span><button class="att-clr" type="button" data-clear="1">🗑 امسح الحصة دي${groups.get(grp)?" من "+esc(groups.get(grp).name):""}</button></div>`);
+    setH($("#attStart"),!list.length||isLocked()?"":!(p||ab)?`<div class="att-start"><p><b>ابدأ الحضور</b>الكل هيتسجّل حاضر، وانت تدوس على الغايب بس</p><button class="btn" type="button" data-start="1">الكل حاضر</button></div>`:(sessInfo().off.includes(session)?`<p class="warnbox" style="margin:0 0 8px">⚠ اليوم ده مش من أيام المجموعة. لو الحضور اتسجّل فيه بالغلط، امسحه من الزرار الأحمر.</p>`:"")+`<div class="atthint"><span>دوس على الطالب: حاضر ← غايب ← يتشال تسجيله · لو غلطت دوس «تراجع» تحت</span><button class="att-clr" type="button" data-clear="1">🗑 امسح الحصة دي${groups.get(grp)?" من "+esc(groups.get(grp).name):""}</button></div>`);
     setH(t,(p||ab)?`<strong>${fmt(p)}</strong> حاضر من ${fmt(list.length)} · غاب ${fmt(ab)} · حصص الشهر ${fmt(sessionsCount())}`:`لسه متسجلش حضور ${dayLabel(session)}`);
     meter.style.width=list.length?(p/list.length*100)+"%":"0";
   }else{
@@ -1432,9 +1448,9 @@ function renderHeader(list){
   }
 }
 function renderChips(){
-  const ds=[...att.keys()].filter(d=>{const x=att.get(d);return x.marks&&Object.keys(x.marks).length});
+  const I=sessInfo(),ds=I.all.slice();
   if(!ds.includes(session))ds.push(session);ds.sort();
-  setH($("#sChips"),ds.map(d=>`<button class="chip" data-d="${d}" aria-pressed="${d===session}">${dayLabel(d)}</button>`).join(""));
+  setH($("#sChips"),ds.map(d=>{const off=I.off.includes(d),done=I.marked.includes(d);return `<button class="chip${off?" off":""}${!done&&d!==session?" todo":""}" data-d="${d}" aria-pressed="${d===session}"${off?' title="مش من أيام المجموعة"':""}>${off?"⚠ ":""}${dayLabel(d)}</button>`}).join(""));
   const si=$("#sDate");si.min=month+"-01";si.max=month+"-"+pad(lastDay(month));if(document.activeElement!==si)si.value=session;
 }
 function renderExams(d,e){
@@ -1722,7 +1738,7 @@ function renderGroupsView(){
 $("#groupsView").addEventListener("click",e=>{const b=e.target.closest("[data-gv]");if(!b)return;const v=b.dataset.gv;
   if(v==="+"){grp="all";setView("pay");grpMode="add";moving=null;render();setTimeout(()=>{$("#grpName").focus();$("#grpEdit").scrollIntoView({block:"center"})},60);return}
   if(v==="none"){grp="none";lsSet("grp","none");setView("pay");return}
-  grp=v;lsSet("grp",v);autoGrp=false;moving=null;grpMode=null;setView("att")});
+  grp=v;lsSet("grp",v);autoGrp=false;moving=null;grpMode=null;groupSession();setView("att")});
 function renderGrpHead(){const g=groups.get(grp);
   $("#ghEdit").hidden=!g||ROLE!=="owner";$("#ghEdit").setAttribute("aria-pressed",grpMode==="edit");
   /* editing from inside a group: only the edit box shows, under the group's name */
@@ -2064,14 +2080,14 @@ function subMonth(){
 }
 function setMonth(k){
   month=k;examSel=null;confirmEx=false;$("#monthLbl").textContent=monthLabel(k);$("#todayM").hidden=k===curKey();openId=null;confirmDel=null;
-  session=k===curKey()?todayStr():k+"-01";
+  session=k===curKey()?todayStr():k+"-01";try{groupSession()}catch(e){}
   if(db&&started)subMonth();
 }
 $("#grpChips").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const g=c.dataset.g;confirmGrp=false;$("#grpName").dataset.k="";
   if(g==="edit"){grpMode=grpMode==="edit"?null:"edit";moving=null;render();return}
   if(g==="move"){moving=new Set();grpMode=null;openId=null;render();return}
   if(g==="add"){grpMode="add";moving=null;render();setTimeout(()=>$("#grpName").focus(),0);return}
-  grp=g;lsSet("grp",g);autoGrp=false;grpMode=null;moving=null;openId=null;render()});
+  grp=g;lsSet("grp",g);autoGrp=false;grpMode=null;moving=null;openId=null;if(view==="att")groupSession();render()});
 $("#grpPick").addEventListener("change",e=>{const v=e.target.value;e.target.blur();confirmGrp=false;$("#grpName").dataset.k="";
   if(v==="+"){if(ROLE==="staff")return;grpMode="add";moving=null;render();setTimeout(()=>$("#grpName").focus(),0);return}
   if(v){grp=v;lsSet("grp",v);autoGrp=false;grpMode=null;moving=null;openId=null;render()}});
