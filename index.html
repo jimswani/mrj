@@ -1164,7 +1164,7 @@ html.staff .gh-edit{display:none!important}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v7.9</p>
+    <p class="ver">MR-J · v8.0</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -2478,9 +2478,9 @@ function renderExams(force){const box=$("#examsView");if(!box||view!=="exams")re
   if(exSel&&exams.has(exSel)){setH(box,exDetailHTML(exams.get(exSel)));return}
   if(exSel&&Date.now()-(exOpen.at||0)<8000){setH(box,`<div class="vload"><i></i><i></i><i></i></div>`);return}
   exSel=null;const L=[...exams.values()].sort((a,b)=>tsMs(b.openAt)-tsMs(a.openAt));
-  let h=`<div class="v-h"><h2>الامتحانات</h2><small>أونلاين بكود ولي الأمر</small></div>
+  let h=`<div class="v-h"><h2>الامتحانات</h2><small>أونلاين بكود لكل طالب</small></div>
     <button class="hc-card ex-new" type="button" data-x="new"><span class="ex-ic">＋</span><span><b>امتحان جديد</b><small>ارفع ملف الامتحان PDF وملف الإجابات، وحدد الميعاد والمدة</small></span></button>`;
-  if(!L.length)h+=`<div class="card ex-how"><b>بيشتغل إزاي؟</b><ol><li>تعمل الامتحان وتختار المجموعات والميعاد والمدة.</li><li>البرنامج بيعمل لكل طالب «كود امتحان» وتبعته لولي أمره على واتساب بدوسة.</li><li>الطالب يدخل بكوده الثابت + كود الامتحان، ويحل في الوقت اللي إنت محدده.</li><li>الإجابات بتوصلك هنا، تصححها وتسجّل الدرجات في الشهر.</li></ol></div>`;
+  if(!L.length)h+=`<div class="card ex-how"><b>بيشتغل إزاي؟</b><ol><li>تعمل الامتحان وتختار المجموعات والميعاد والمدة.</li><li>البرنامج بيعمل لكل طالب «كود امتحان» وتبعتهوله على واتساب بدوسة.</li><li>الطالب يدخل بكوده الثابت + كود الامتحان، ويحل في الوقت اللي إنت محدده.</li><li>الإجابات بتوصلك هنا، تصححها وتسجّل الدرجات في الشهر.</li></ol></div>`;
   h+=L.map(e=>{const st=exStatus(e),[t,c]=EX_ST[st],n=exStudents(e).length;
     return `<button class="hc-card ex-card" type="button" data-x="open" data-id="${esc(e.id)}"><span class="ex-ch"><b>${esc(e.title||"امتحان")}</b><span class="ex-st ${c}">${st==="live"?"<i></i>":""}${t}</span></span>
       <small>${esc(exWhen(e))}</small><span class="ex-meta"><span>⏱ ${fmt(e.dur)} دقيقة</span><span>📝 ${fmt((e.qs||[]).length)} سؤال، ${fmt(e.total||exTotal(e.qs))} درجة</span><span>👥 ${fmt(n)} طالب</span></span></button>`}).join("");
@@ -2498,14 +2498,14 @@ function exDetailHTML(e){const st=exStatus(e),[t,c]=EX_ST[st],S=exStudents(e),pi
   <div class="card ex-top"><b class="ex-title">${esc(e.title)}</b><small>${esc(exWhen(e))}<br>المدة ${fmt(e.dur)} دقيقة، والدرجة من ${fmt(e.total)}</small>
     <div class="ex-stats"><span><b>${fmt(S.length)}</b><small>طالب</small></span><span><b>${fmt(started)}</b><small>دخلوا</small></span><span><b class="ok">${fmt(done)}</b><small>سلّموا</small></span><span><b class="holo">${fmt(graded)}</b><small>اتصححوا</small></span></div>
     <div class="prow">${e.live?`<button class="btn soft sm" type="button" data-x="link">نسخ اللينك</button>`:`<button class="btn sm" type="button" data-x="edit">كمّل وانشر</button>`}${e.live?`<button class="btn soft sm" type="button" data-x="edit">تعديل</button>`:""}<button class="btn soft sm" type="button" data-x="preview">شوف الامتحان</button><button class="del${exConfirm==="del"?" confirm":""}" type="button" data-x="del">${exConfirm==="del"?"متأكد؟ هيتمسح كل حاجة":"مسح الامتحان"}</button></div></div>`;
-  if(!e.live)return h+`<p class="hint">الامتحان لسه مسودة. دوس «كمّل وانشر» عشان تتعمل أكواد أولياء الأمور.</p>`;
+  if(!e.live)return h+`<p class="hint">الامتحان لسه مسودة. دوس «كمّل وانشر» عشان تتعمل أكواد الطلبة.</p>`;
   if(exPub[e.id]==="rules")h+=`<div class="card ex-warn"><b>⚠ الطلبة مش هيقدروا يفتحوا الامتحان</b><p class="hint">قواعد الامتحانات مش منشورة في Firebase. افتح Firebase ← Firestore ← Rules، والصق ملف القواعد تحت سطر <span class="code" dir="ltr">match /databases/{database}/documents {</span> ودوس Publish، وبعدين ارجع هنا.</p><button class="btn soft sm" type="button" data-x="reprobe">اتأكد تاني</button></div>`;
-  h+=`<div class="seg ex-tabs" role="group"><button type="button" data-x="tab" data-t="codes" aria-pressed="${exTab==="codes"}">أكواد أولياء الأمور</button><button type="button" data-x="tab" data-t="subs" aria-pressed="${exTab==="subs"}">التسليم والتصحيح${done-graded>0?`<small>${fmt(done-graded)}</small>`:""}</button></div>`;
+  h+=`<div class="seg ex-tabs" role="group"><button type="button" data-x="tab" data-t="codes" aria-pressed="${exTab==="codes"}">أكواد الطلبة</button><button type="button" data-x="tab" data-t="subs" aria-pressed="${exTab==="subs"}">التسليم والتصحيح${done-graded>0?`<small>${fmt(done-graded)}</small>`:""}</button></div>`;
   if(exTab==="codes"){
     if(noPin.length)h+=`<button class="reqbar" type="button" data-x="pins"><span class="rb-i">🔑</span><b>${fmt(noPin.length)} ${noPin.length===1?"طالب جديد":"طلبة جداد"} في المجموعات من غير كود</b><i>اعمل أكوادهم ‹</i></button>`;
-    const ns=S.filter(s=>pins[s.id]&&!sent[s.id]&&s.parentPhone).length;
-    h+=`<p class="hint">دوس «ابعت» جنب كل طالب، هيفتح واتساب ولي الأمر والرسالة جاهزة فيها اللينك والكودين. ${ns?`فاضل ${fmt(ns)} لسه ماتبعتلهمش.`:"كله اتبعت ✓"}</p><div class="bklist">`+S.map(s=>{const p=pins[s.id];if(!p||!s.code)return"";
-      return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small>طالب <span class="code">${esc(s.code)}</span> · امتحان <span class="code">${esc(p)}</span></small></div><div class="bka">${s.parentPhone?`<a class="btn ${sent[s.id]?"soft ":""}sm" href="${waLink(s.parentPhone,exMsg(e,s,p))}" target="_blank" rel="noopener" data-x="sent" data-sid="${esc(s.id)}">${sent[s.id]?"✓ اتبعت":"ابعت"}</a>`:`<button class="btn soft sm" type="button" data-x="copy" data-sid="${esc(s.id)}">نسخ الرسالة</button>`}</div></div>`}).join("")+`</div>`}
+    const ns=S.filter(s=>pins[s.id]&&!sent[s.id]&&(s.phone||s.parentPhone)).length;
+    h+=`<p class="hint">دوس «ابعت» جنب كل طالب، هيفتح واتساب الطالب والرسالة جاهزة فيها اللينك والكودين. ${ns?`فاضل ${fmt(ns)} لسه ماتبعتلهمش.`:"كله اتبعت ✓"}</p><div class="bklist">`+S.map(s=>{const p=pins[s.id];if(!p||!s.code)return"";
+      return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small>طالب <span class="code">${esc(s.code)}</span> · امتحان <span class="code">${esc(p)}</span></small></div><div class="bka">${s.phone||s.parentPhone?`<a class="btn ${sent[s.id]?"soft ":""}sm" href="${waLink(s.phone||s.parentPhone,exMsg(e,s,p))}" target="_blank" rel="noopener" data-x="sent" data-sid="${esc(s.id)}">${sent[s.id]?"✓ اتبعت":"ابعت"}</a>`:`<button class="btn soft sm" type="button" data-x="copy" data-sid="${esc(s.id)}">نسخ الرسالة</button>`}</div></div>`}).join("")+`</div>`}
   else{
     const manual=(e.qs||[]).some(q=>!exAuto(q)),todo=S.filter(s=>{const x=subOf(s);return x&&["sub","late"].includes(subState(x,e))&&!exGrades.has(x.aid)});
     if(todo.length&&!manual)h+=`<button class="btn" type="button" data-x="autoall">صحّح الـ ${fmt(todo.length)} أوتوماتيك</button>`;
@@ -2515,7 +2515,7 @@ function exDetailHTML(e){const st=exStatus(e),[t,c]=EX_ST[st],S=exStudents(e),pi
     h+=`<div class="card ex-pub"><b>${e.published?"✓ الدرجات اتسجلت في درجات "+esc(shortMonth(e.month)):"تسجيل الدرجات"}</b><p class="hint">${e.published?"لو عدّلت درجة حد بعد كده دوس تاني عشان تتحدّث. الطالب يقدر يشوف درجته من لينك الامتحان.":"بعد ما تصحح، دوس هنا والدرجات تتسجل في «الدرجات» بتاعة شهر "+esc(shortMonth(e.month))+" وتدخل في تقارير أولياء الأمور."}</p>
       <button class="btn${exConfirm==="pub"?" confirm":""}" type="button" data-x="pub"${anyG?"":" disabled"}>${exConfirm==="pub"?"فيه طلبة سلّموا وماتصححوش، دوس تاني":e.published?"حدّث الدرجات":"سجّل الدرجات"}</button></div>`}
   return h}
-function exMsg(e,s,pin){const tch=APP.teacher||THEME.teacher;return `أهلاً ولي أمر الطالب ${s.name} 👋
+function exMsg(e,s,pin){const tch=APP.teacher||THEME.teacher;return `أهلاً ${s.name.split(" ")[0]} 👋
 امتحان «${e.title}» مع ${tch}
 📅 ${exWhen(e)}
 ⏱ مدته ${fmt(e.dur)} دقيقة من أول ما يبدأ
@@ -2526,7 +2526,7 @@ ${exUrl(e.id)}
 👤 كود الطالب: ${s.code}
 🔑 كود الامتحان: ${pin}
 
-من فضلك اكتب كود الامتحان بنفسك وإنت جنبه، وخليك معاه لحد ما يسلّم 🙏`}
+⚠️ الكود ده ليك إنت بس، متدّيهوش لحد. بالتوفيق 💪`}
 /* ---------- editor ---------- */
 function exNew(){const d=new Date();d.setDate(d.getDate()+1);const ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
   return{id:db.collection("exams").doc().id,isNew:true,title:"",groups:grp&&groups.has(grp)?[grp]:[],date:ds,from:"19:00",to:"21:00",dur:45,letters:"ar",maxLeaves:3,qs:[],key:{},qPages:null,aPages:null,nQ:0,nA:0,live:false,locked:false,add:{t:"mcq",n:5,m:1,o:4}}}
@@ -2549,7 +2549,7 @@ function exEditHTML(){const E=exEd,L=EX_LET[E.letters]||EX_LET.ar,lock=E.locked,
       <label>يفتح الساعة<input type="time" data-f="from" value="${esc(E.from)}"></label><label>يقفل الساعة<input type="time" data-f="to" value="${esc(E.to)}"></label></div>
     <p class="hint">الطالب يبدأ في أي وقت بين الساعتين وياخد المدة كاملة، بس لازم يخلّص قبل ما الامتحان يقفل.</p>
     <div class="af">لو الطالب خرج من الامتحان<div class="seg" role="group">${[[1,"يتسلّم من أول مرة"],[2,"بعد مرتين"],[3,"بعد ٣ مرات"]].map(([v,l])=>`<button type="button" data-x="maxl" data-v="${v}" aria-pressed="${+E.maxLeaves===v}">${l}</button>`).join("")}</div></div>
-    <p class="hint">${+E.maxLeaves===1?"أول ما الطالب يخرج من صفحة الامتحان، الامتحان بيتسلّم لوحده على طول.":"كل مرة يخرج من الصفحة الامتحان بيتقفل، ومش بيفتح غير لما ولي الأمر يكتب كود الامتحان."+(+E.maxLeaves?" ولو خرج "+(+E.maxLeaves===2?"مرتين":fmt(E.maxLeaves)+" مرات")+" بيتسلّم لوحده.":"")}</p></section>
+    <p class="hint">${+E.maxLeaves===1?"أول ما الطالب يخرج من صفحة الامتحان، الامتحان بيتسلّم لوحده على طول.":"كل مرة يخرج من الصفحة الامتحان بيتقفل، ومش بيفتح غير لما الطالب يكتب كود الامتحان تاني."+(+E.maxLeaves?" ولو خرج "+(+E.maxLeaves===2?"مرتين":fmt(E.maxLeaves)+" مرات")+" بيتسلّم لوحده.":"")}</p></section>
   <section class="card"><b>ملفات الامتحان</b>${file("q",E.nQ,"ملف الامتحان","PDF أو صور · الطالب بيشوفه زي ما هو")}${file("a",E.nA,"الإجابات النموذجية","اختياري · محدش بيشوفه غيرك، بيظهرلك وإنت بتصحح")}<span class="hint" id="exProg"></span></section>
   <section class="card"><div class="ex-qh"><b>ورقة الإجابة</b><span class="tag">${fmt(E.qs.length)} سؤال، ${fmt(tot)} درجة</span></div>
     ${lock?`<p class="hint">⚠ فيه طلبة بدأوا الامتحان، فمش هينفع تغيّر الأسئلة أو ملف الامتحان. تقدر تعدّل الميعاد والمدة بس.</p>`:`<p class="hint">ضيف الأسئلة بنفس ترتيبها في الملف. مثلاً: ١٠ اختيار، بعدين ٥ صح وغلط، بعدين سؤالين كتابة.</p>
@@ -2599,7 +2599,7 @@ async function exSave(pub){if(exBusy)return;const E=exEd;
     if(E.locked){delete doc.qs;delete doc.total;delete doc.pages}
     await db.doc("exams/"+E.id).set(doc,{merge:true});
     if(!E.locked)await db.doc("examKeys/"+E.id).set({key},{merge:true});
-    let n=0;if(live){const p=$("#exProg");if(p)p.textContent="بيعمل أكواد أولياء الأمور…";n=await exMakePins({...old,...doc,id:E.id})}
+    let n=0;if(live){const p=$("#exProg");if(p)p.textContent="بيعمل أكواد الطلبة…";n=await exMakePins({...old,...doc,id:E.id})}
     exEd=null;exBusy=false;toast(live?(E.live?"✓ اتحفظ التعديل":"✓ الامتحان اتنشر"):"✓ اتحفظ كمسودة");exTab="codes";exOpen(E.id)}
   catch(x){exBusy=false;document.querySelectorAll("[data-x=save]").forEach(b=>b.disabled=false);const p=$("#exProg");if(p)p.textContent="";toast("ماتحفظش، اتأكد من النت وجرّب تاني")}}
 async function exDelete(e){toast("بيمسح الامتحان…");

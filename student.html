@@ -419,7 +419,7 @@ function nextExamHTML(P){const now=Date.now(),L=(P.exams||[]).filter(e=>e.c>now)
   const url="exam.html?e="+encodeURIComponent(e.id)+"&c="+encodeURIComponent(P.code);
   return `<div class="card nx fade" id="nxBox"><span class="live${open?" now":""}"><i></i>${open?"الامتحان مفتوح دلوقتي":"امتحانك الجاي"}</span>
     <div class="nx-r"><div class="nx-t"><b>${esc(e.t)}</b><small>${open?"بيقفل "+esc(dateTxt(e.c)):"بيفتح "+esc(dateTxt(e.o))} · ⏱ ${ar(e.d)} دقيقة${e.q?" · "+ar(e.q)+" سؤال":""}</small></div>${cd?`<div class="cd">${cd}<small>ساعة : دقيقة</small></div>`:""}</div>
-    ${open?`<a class="btn" href="${url}">ادخل الامتحان</a><p class="hint">هتحتاج «كود الامتحان» اللي اتبعت لولي أمرك، خليه جنبك وانت بتحل.</p>`:`<p class="hint">يوم الامتحان افتح المنصة وهتلاقي زرار الدخول هنا. هتحتاج «كود الامتحان» اللي هيتبعت لولي أمرك.</p>`}
+    ${open?`<a class="btn" href="${url}">ادخل الامتحان</a><p class="hint">هتحتاج «كود الامتحان» اللي اتبعتلك على واتساب.</p>`:`<p class="hint">يوم الامتحان افتح المنصة وهتلاقي زرار الدخول هنا. هتحتاج «كود الامتحان» اللي هيتبعتلك على واتساب.</p>`}
     ${L.length>1?`<p class="hint">وبعده: ${L.slice(1,3).map(x=>esc(x.t)+" ("+esc(dateTxt(x.o))+")").join(" · ")}</p>`:""}</div>`}
 function tabHTML(P,ms){
   if(tab==="grades"){const rows=[];ms.forEach(m=>(P.months[m].ex||[]).forEach(e=>rows.push({m,...e})));

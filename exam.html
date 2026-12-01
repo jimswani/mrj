@@ -169,7 +169,7 @@ const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="M
 const now=()=>Date.now()+offset;
 
 async function boot(){
-  if(!EID){show(head()+`<div class="card"><h1>اللينك ناقص</h1><p class="hint">افتح لينك الامتحان اللي اتبعت لولي الأمر زي ما هو.</p></div>`+foot());return}
+  if(!EID){show(head()+`<div class="card"><h1>اللينك ناقص</h1><p class="hint">افتح لينك الامتحان اللي اتبعتلك زي ما هو.</p></div>`+foot());return}
   try{const d=await D("exams/"+EID).get();if(!d.exists)throw{code:"nf"};EX=d.data()}
   catch(e){const c=(e&&e.code)||"";show(head()+`<div class="card"><h1>الامتحان مش متاح</h1><p class="hint">${c==="unavailable"?"مفيش نت. اتأكد إن النت شغال وافتح اللينك تاني.":c==="permission-denied"?"الامتحان مقفول دلوقتي. كلّم المستر.":"اللينك ده مش شغال، أو الامتحان لسه ماتنشرش. اتأكد من اللينك أو كلّم المستر."}</p><p class="code-line"><span class="c">// ${esc(c||"not-found")}</span></p></div>`+foot());return}
   document.title=EX.title+" · امتحان";
@@ -181,8 +181,8 @@ function rulesHTML(){const M=MAXL(),o=ms(EX.openAt),c=ms(EX.closeAt);
     <li><span>📅</span><div>الامتحان بيفتح ${esc(dayTxt(o))} الساعة <b>${clock(o)}</b>، وبيقفل الساعة <b>${clock(c)}</b>. ابدأ في أي وقت بينهم.</div></li>
     <li><span>⏱</span><div>مدة الامتحان <b>${ar(EX.dur)} دقيقة</b> من أول ما تدوس «ابدأ»، والعداد مش بيقف حتى لو قفلت الصفحة. لو بدأت متأخر، لازم تخلّص قبل ${clock(c)}.</div></li>
     <li><span>📝</span><div>الامتحان ${ar((EX.qs||[]).length)} سؤال من ${ar(EX.total)} درجة. بتشوف الأسئلة في «الامتحان»، وتجاوب في «الإجابة».${(EX.qs||[]).some(q=>q.t==="photo")?" فيه أسئلة بتحلها على ورقة وتصوّرها، فجهّز ورقة وقلم.":""}</div></li>
-    <li><span>🔑</span><div>بتدخل بـ <b>كود الطالب</b> بتاعك + <b>كود الامتحان</b> اللي اتبعت لولي الأمر. ولي الأمر هو اللي يكتبه وهو جنبك.</div></li>
-    <li><span>🚫</span><div>${M===1?`لو خرجت من صفحة الامتحان لأي برنامج ولو مرة واحدة، <b style="color:var(--bad)">الامتحان بيتسلّم لوحده على طول</b> بالإجابات اللي اتحفظت.`:`لو خرجت من صفحة الامتحان لأي برنامج، <b>الامتحان بيتقفل</b> ومش بيفتح غير بكود ولي الأمر.${M?` ولو خرجت <b style="color:var(--bad)">${TX(M)}، الامتحان بيتسلّم لوحده</b> بالإجابات اللي اتحفظت.`:""}`}</div></li>
+    <li><span>🔑</span><div>بتدخل بـ <b>كود الطالب</b> بتاعك + <b>كود الامتحان</b> اللي اتبعتلك على واتساب.</div></li>
+    <li><span>🚫</span><div>${M===1?`لو خرجت من صفحة الامتحان لأي برنامج ولو مرة واحدة، <b style="color:var(--bad)">الامتحان بيتسلّم لوحده على طول</b> بالإجابات اللي اتحفظت.`:`لو خرجت من صفحة الامتحان لأي برنامج، <b>الامتحان بيتقفل</b> ومش بيفتح غير بكود الامتحان.${M?` ولو خرجت <b style="color:var(--bad)">${TX(M)}، الامتحان بيتسلّم لوحده</b> بالإجابات اللي اتحفظت.`:""}`}</div></li>
     <li><span>💾</span><div>إجاباتك بتتحفظ لوحدها. لو النت فصل، كمّل عادي، ولو الصفحة اتقفلت افتح اللينك تاني بنفس الأكواد.</div></li>
     <li><span>✅</span><div>لما تخلّص دوس «سلّم الامتحان». بعد التسليم مش هتقدر تغيّر حاجة، ولو الوقت خلص بيتسلّم لوحده.</div></li>
   </ul></div>`}
@@ -193,7 +193,7 @@ function loginScreen(msg){
     <h1>${esc(EX.title)}</h1>${infoPills()}
     <form id="lf" class="card" style="background:var(--bg);box-shadow:none;padding:14px" autocomplete="off">
       <label class="lbl">كود الطالب<input id="lCode" class="codein" inputmode="numeric" maxlength="6" placeholder="0000" value="${esc(saved.split("_")[0]||(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,"").slice(0,6))}"></label>
-      <label class="lbl">كود الامتحان <small style="font-weight:400">(اتبعت لولي الأمر على واتساب)</small><input id="lPin" class="codein" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
+      <label class="lbl">كود الامتحان <small style="font-weight:400">(اتبعتلك على واتساب)</small><input id="lPin" class="codein" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
       <button class="btn" id="lGo">دخول</button>
       <p class="msg" id="lMsg">${esc(msg||"")}</p>
     </form>
@@ -239,7 +239,7 @@ function startScreen(){
     <ul class="rules">
       <li><span>⏱</span><div>أول ما تدوس «ابدأ» العداد بيشتغل ومش بيقف، حتى لو قفلت الصفحة. ${mins<EX.dur?`<b style="color:var(--amber)">الامتحان بيقفل الساعة ${clock(c)}، فهيبقى معاك ${ar(Math.max(mins,0))} دقيقة بس.</b>`:""}</div></li>
       <li><span>💾</span><div>إجاباتك بتتحفظ لوحدها. لو النت فصل أو الموبايل قفل، افتح اللينك تاني بنفس الكود وكمّل.</div></li>
-      <li><span>👁</span><div>${MAXL()===1?`<b style="color:var(--bad)">لو خرجت من صفحة الامتحان ولو مرة واحدة، الامتحان بيتسلّم لوحده على طول</b>`:`لو خرجت من صفحة الامتحان، الامتحان بيتقفل ومش هيفتح غير بكود ولي الأمر${MAXL()?`، و<b style="color:var(--bad)">لو خرجت ${TX(MAXL())} الامتحان بيتسلّم لوحده</b>`:""}`}.</div></li>
+      <li><span>👁</span><div>${MAXL()===1?`<b style="color:var(--bad)">لو خرجت من صفحة الامتحان ولو مرة واحدة، الامتحان بيتسلّم لوحده على طول</b>`:`لو خرجت من صفحة الامتحان، الامتحان بيتقفل ومش هيفتح غير بكود الامتحان${MAXL()?`، و<b style="color:var(--bad)">لو خرجت ${TX(MAXL())} الامتحان بيتسلّم لوحده</b>`:""}`}.</div></li>
       <li><span>👨‍👩‍👦</span><div>ولي الأمر يفضل جنبك لحد ما تسلّم.</div></li>
     </ul>
     <button class="btn" id="sGo">ابدأ الامتحان</button><p class="msg" id="sMsg"></p></div>`+foot());
@@ -262,7 +262,7 @@ function addLeave(x){if(finished)return;leaves.push(x);changed();
   showLock()}
 function showLock(final){locked=true;const n=counted(),M=MAXL();
   $("#lockBox").innerHTML=`<div class="lock-ic">🔒</div><h1 style="font-size:20px">${final?"الامتحان اتسلّم":"الامتحان اتقفل"}</h1>
-    <p class="hint">${final?`خرجت من الامتحان ${TX(n)}، فاتسلّم لوحده بالإجابات اللي اتحفظت.`:`خرجت من صفحة الامتحان. خلّي ولي الأمر يكتب <b>كود الامتحان</b> عشان تكمّل.`}</p>
+    <p class="hint">${final?`خرجت من الامتحان ${TX(n)}، فاتسلّم لوحده بالإجابات اللي اتحفظت.`:`خرجت من صفحة الامتحان. اكتب <b>كود الامتحان</b> تاني عشان تكمّل.`}</p>
     ${M?`<div class="dots3">${Array.from({length:M},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</div>${!final?`<p class="hint" style="color:var(--bad)">${M-n===1?"المرة الجاية الامتحان هيتسلّم لوحده":"فاضل "+TX(M-n)+" والامتحان يتسلّم لوحده"}</p>`:""}`:""}
     ${final?"":`<input id="ulPin" class="codein" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"><button class="btn" id="ulGo">كمّل الامتحان</button><p class="msg" id="ulMsg"></p><p class="hint">العداد شغال ومش واقف.</p>`}`;
   $("#lockOv").hidden=false;
