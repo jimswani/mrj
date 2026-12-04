@@ -698,6 +698,16 @@ nav.tabbar.dock button{font-size:10.5px;white-space:nowrap}
 .ex-file:disabled{opacity:.5}
 .ex-qh{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ex-add{display:grid;grid-template-columns:1fr 70px 96px auto;gap:6px;align-items:end}
+.exsec{display:grid;gap:8px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:16px;padding:10px;background:linear-gradient(180deg,var(--surface-2),var(--surface))}
+.exsec-h{display:flex;align-items:center;gap:8px}
+.exsec-t{flex:1;min-width:0;font-weight:800;font-size:16px;color:var(--accent)}
+.exsec-pg{display:flex;align-items:center;gap:4px;flex:none}.exsec-pg small{color:var(--muted);font-size:12px;font-weight:700}.exsec-pg input{width:56px;text-align:center;padding:7px 4px}
+.exsec .exq-x.confirm{background:var(--bad);color:#fff;border-radius:9px;font-size:12px;padding:6px 10px}
+.exsec-sum{color:var(--muted);font-size:12px;margin-top:-4px}
+.exsec-let button{font-size:13px}
+.exsec .ex-add{grid-template-columns:1fr 1fr auto}.exsec .ex-add select{grid-column:1/-1}
+.ex-snew{justify-self:stretch;border-style:dashed!important}
+.gq-sec{font-weight:800;color:var(--accent);margin:6px 2px -2px;font-size:15px}
 .ex-add label{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:700}
 .ex-add .btn{justify-self:stretch;padding:9px 14px}
 select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
@@ -987,6 +997,29 @@ html.staff .gh-edit{display:none!important}
 .ge-r .nt{flex:1;min-width:0;display:grid}.ge-r .nt b{font-size:14px}.ge-r .nt small{font-size:12px;color:var(--muted)}
 .ge-dup{font-style:normal;font-size:11px;font-weight:800;color:var(--bad);background:var(--bad-soft);border-radius:999px;padding:2px 8px;margin-inline-start:4px}
 #grpSave:disabled{opacity:.6}
+/* v8.3 buttons: easy to see + you feel the tap */
+button,a.btn,summary,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:not(:disabled),a.btn,summary{transition:transform .12s ease,filter .12s ease,background-color .15s,box-shadow .15s,border-color .15s}
+button:not(:disabled):active,a.btn:active,summary:active{transform:scale(.96);filter:brightness(1.18)}
+button:disabled{cursor:not-allowed}
+.btn{min-height:42px;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 30%,transparent)}
+.btn.sm{min-height:36px}
+.btn.soft{background:color-mix(in srgb,var(--accent) 16%,var(--surface))!important;border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent)!important;color:var(--accent-2);box-shadow:none}
+:root.day .btn.soft{color:var(--accent)}
+/* text-only buttons look like real buttons now */
+.del,.sec-all,.lockbtn,.today{display:inline-flex;align-items:center;justify-content:center;border:1.5px solid currentColor!important;border-radius:999px;padding:6px 14px;min-height:36px;text-decoration:none;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent)}
+.del.confirm{background:var(--bad)!important;border-color:var(--bad)!important;color:#fff!important}
+.lockbtn{color:var(--accent-2)}
+.h-cta.ghost,.tgo.ghost,.more{border:1.5px solid color-mix(in srgb,var(--accent) 60%,transparent)!important;border-style:solid!important;background:color-mix(in srgb,var(--accent) 12%,transparent)!important;color:var(--accent-2)}
+.gh-back,.gh-edit,.iconbtn{border:1.5px solid color-mix(in srgb,var(--accent) 50%,transparent)!important;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.exq-x{border:1.5px solid color-mix(in srgb,var(--bad) 55%,transparent)!important;border-radius:999px;min-width:32px;min-height:32px;background:color-mix(in srgb,var(--bad) 10%,transparent)!important}
+/* settings sections: the arrow is a clear round button and the row lights up on tap */
+.acc summary:active{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.acc .chev{width:32px;height:32px;padding:6px;border-radius:50%;background:var(--accent-soft);stroke:var(--accent)}
+.acc[open] .chev{background:var(--accent);stroke:var(--btn-ink)}
+.chip,.seg button,.pill,.opt{min-height:36px}
+.seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:var(--btn-ink);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+
 </style>
 </head>
 <body>
@@ -1164,7 +1197,7 @@ html.staff .gh-edit{display:none!important}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v8.0</p>
+    <p class="ver">MR-J · v8.5</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1788,8 +1821,11 @@ function renderRep(){
   let h=`<div class="v-h"><h2>التقارير</h2><small>${esc(shortMonth(month))}${scopeLbl?" · "+esc(scopeLbl):""}</small></div>`+repChips();
   h+=`<div class="hc-card"><span class="hm-t">المحصّل آخر ٦ شهور</span><div class="chart">${ms.map((m,k)=>{const v=vals[k];return `<div class="${m===month?"cur":""}"><em>${v==null?"…":v>=1000?fmt(Math.round(v/100)/10)+"k":fmt(v)}</em><i style="height:${v?Math.max(4,Math.round(v/mx*84)):2}px"></i><small>${esc(shortMonth(m).split(" ")[0])}</small></div>`}).join("")}</div></div>`;
   h+=`<div class="tiles"><button class="hc-card tile act" type="button" data-r="img"><span class="ti">${BIC.img}</span><small>صورة الشهر</small></button><button class="hc-card tile act" type="button" data-r="due"><span class="ti">${BIC.wa}</span><small>تذكير اللي لسه${st.due?` (${fmt(st.due)})`:""}</small></button><button class="hc-card tile act" type="button" data-r="grades"><span class="ti">${BIC.trophy}</span><small>الدرجات</small></button></div>`;
-  const top=all.map(s=>({s,p:pctOf(g,s.id)})).filter(x=>x.p!=null).sort((a,b)=>b.p-a.p).slice(0,3);
-  if(top.length)h+=`<div class="sec">الأوائل في ${esc(shortMonth(month))}</div><div class="hc-card podium">${top.map((x,i)=>`<button type="button" class="pd" data-r="stu" data-id="${x.s.id}"><span class="md m${i}">${["🥇","🥈","🥉"][i]}</span>${avatar(x.s)}<b>${esc(x.s.name.split(" ").slice(0,2).join(" "))}</b><small>${fmt(x.p)}٪</small></button>`).join("")}</div>`;
+  /* top 3 places; the same mark = the same place. On «الكل» each year gets its own list (their exams differ) */
+  const podium=(L,ttl)=>{const R=L.map(s=>({s,p:pctOf(g,s.id)})).filter(x=>x.p!=null).sort((a,b)=>b.p-a.p),ps=[...new Set(R.map(x=>x.p))].slice(0,3),top=R.filter(x=>ps.includes(x.p)).slice(0,6);
+    return top.length?`<div class="sec">${ttl}</div><div class="hc-card podium">${top.map(x=>{const i=ps.indexOf(x.p);return `<button type="button" class="pd" data-r="stu" data-id="${x.s.id}"><span class="md m${i}">${["🥇","🥈","🥉"][i]}</span>${avatar(x.s)}<b>${esc(x.s.name.split(" ").slice(0,2).join(" "))}</b><small>${fmt(x.p)}٪</small></button>`}).join("")}</div>`:""};
+  if(repF==="all"&&multiYear())["2","1"].forEach(y=>{h+=podium(all.filter(s=>inScope(s,"y"+y)),`أوائل ${esc(YEARS[y])} في ${esc(shortMonth(month))}`)});
+  else h+=podium(all,`الأوائل في ${esc(shortMonth(month))}`);
   const sent=all.filter(s=>sentMap[s.id]).length,left=all.filter(s=>!sentMap[s.id]);
   h+=`<div class="sec">تقارير أولياء الأمور <small>${fmt(sent)} من ${fmt(all.length)} اتبعت</small></div>`;
   const secs=repF!=="all"&&!isYearF(repF)?false:splitGroups();let lastG=null;
@@ -2478,9 +2514,9 @@ function renderExams(force){const box=$("#examsView");if(!box||view!=="exams")re
   if(exSel&&exams.has(exSel)){setH(box,exDetailHTML(exams.get(exSel)));return}
   if(exSel&&Date.now()-(exOpen.at||0)<8000){setH(box,`<div class="vload"><i></i><i></i><i></i></div>`);return}
   exSel=null;const L=[...exams.values()].sort((a,b)=>tsMs(b.openAt)-tsMs(a.openAt));
-  let h=`<div class="v-h"><h2>الامتحانات</h2><small>أونلاين بكود لكل طالب</small></div>
+  let h=`<div class="v-h"><h2>الامتحانات</h2><small>أونلاين من منصة الطالب</small></div>
     <button class="hc-card ex-new" type="button" data-x="new"><span class="ex-ic">＋</span><span><b>امتحان جديد</b><small>ارفع ملف الامتحان PDF وملف الإجابات، وحدد الميعاد والمدة</small></span></button>`;
-  if(!L.length)h+=`<div class="card ex-how"><b>بيشتغل إزاي؟</b><ol><li>تعمل الامتحان وتختار المجموعات والميعاد والمدة.</li><li>البرنامج بيعمل لكل طالب «كود امتحان» وتبعتهوله على واتساب بدوسة.</li><li>الطالب يدخل بكوده الثابت + كود الامتحان، ويحل في الوقت اللي إنت محدده.</li><li>الإجابات بتوصلك هنا، تصححها وتسجّل الدرجات في الشهر.</li></ol></div>`;
+  if(!L.length)h+=`<div class="card ex-how"><b>بيشتغل إزاي؟</b><ol><li>تعمل الامتحان وتختار المجموعات والميعاد والمدة.</li><li>الامتحان بيظهر لكل طالب في المنصة بتاعته، وتبعتله رسالة فيها الميعاد والإرشادات بدوسة.</li><li>الطالب يدوس «ادخل الامتحان» من المنصة ويبدأ على طول، ويحل في الوقت اللي إنت محدده.</li><li>الإجابات بتوصلك هنا، تصححها وتسجّل الدرجات في الشهر.</li></ol></div>`;
   h+=L.map(e=>{const st=exStatus(e),[t,c]=EX_ST[st],n=exStudents(e).length;
     return `<button class="hc-card ex-card" type="button" data-x="open" data-id="${esc(e.id)}"><span class="ex-ch"><b>${esc(e.title||"امتحان")}</b><span class="ex-st ${c}">${st==="live"?"<i></i>":""}${t}</span></span>
       <small>${esc(exWhen(e))}</small><span class="ex-meta"><span>⏱ ${fmt(e.dur)} دقيقة</span><span>📝 ${fmt((e.qs||[]).length)} سؤال، ${fmt(e.total||exTotal(e.qs))} درجة</span><span>👥 ${fmt(n)} طالب</span></span></button>`}).join("");
@@ -2497,15 +2533,15 @@ function exDetailHTML(e){const st=exStatus(e),[t,c]=EX_ST[st],S=exStudents(e),pi
   let h=`<div class="ex-hd"><button class="gh-back" type="button" data-x="back">› الامتحانات</button><span class="ex-st ${c}">${st==="live"?"<i></i>":""}${t}</span></div>
   <div class="card ex-top"><b class="ex-title">${esc(e.title)}</b><small>${esc(exWhen(e))}<br>المدة ${fmt(e.dur)} دقيقة، والدرجة من ${fmt(e.total)}</small>
     <div class="ex-stats"><span><b>${fmt(S.length)}</b><small>طالب</small></span><span><b>${fmt(started)}</b><small>دخلوا</small></span><span><b class="ok">${fmt(done)}</b><small>سلّموا</small></span><span><b class="holo">${fmt(graded)}</b><small>اتصححوا</small></span></div>
-    <div class="prow">${e.live?`<button class="btn soft sm" type="button" data-x="link">نسخ اللينك</button>`:`<button class="btn sm" type="button" data-x="edit">كمّل وانشر</button>`}${e.live?`<button class="btn soft sm" type="button" data-x="edit">تعديل</button>`:""}<button class="btn soft sm" type="button" data-x="preview">شوف الامتحان</button><button class="del${exConfirm==="del"?" confirm":""}" type="button" data-x="del">${exConfirm==="del"?"متأكد؟ هيتمسح كل حاجة":"مسح الامتحان"}</button></div></div>`;
-  if(!e.live)return h+`<p class="hint">الامتحان لسه مسودة. دوس «كمّل وانشر» عشان تتعمل أكواد الطلبة.</p>`;
+    <div class="prow">${e.live?"":`<button class="btn sm" type="button" data-x="edit">كمّل وانشر</button>`}${e.live?`<button class="btn soft sm" type="button" data-x="edit">تعديل</button>`:""}<button class="btn soft sm" type="button" data-x="preview">شوف الامتحان</button><button class="del${exConfirm==="del"?" confirm":""}" type="button" data-x="del">${exConfirm==="del"?"متأكد؟ هيتمسح كل حاجة":"مسح الامتحان"}</button></div></div>`;
+  if(!e.live)return h+`<p class="hint">الامتحان لسه مسودة. دوس «كمّل وانشر» عشان يظهر للطلبة في المنصة.</p>`;
   if(exPub[e.id]==="rules")h+=`<div class="card ex-warn"><b>⚠ الطلبة مش هيقدروا يفتحوا الامتحان</b><p class="hint">قواعد الامتحانات مش منشورة في Firebase. افتح Firebase ← Firestore ← Rules، والصق ملف القواعد تحت سطر <span class="code" dir="ltr">match /databases/{database}/documents {</span> ودوس Publish، وبعدين ارجع هنا.</p><button class="btn soft sm" type="button" data-x="reprobe">اتأكد تاني</button></div>`;
-  h+=`<div class="seg ex-tabs" role="group"><button type="button" data-x="tab" data-t="codes" aria-pressed="${exTab==="codes"}">أكواد الطلبة</button><button type="button" data-x="tab" data-t="subs" aria-pressed="${exTab==="subs"}">التسليم والتصحيح${done-graded>0?`<small>${fmt(done-graded)}</small>`:""}</button></div>`;
+  h+=`<div class="seg ex-tabs" role="group"><button type="button" data-x="tab" data-t="codes" aria-pressed="${exTab==="codes"}">ابعت للطلبة</button><button type="button" data-x="tab" data-t="subs" aria-pressed="${exTab==="subs"}">التسليم والتصحيح${done-graded>0?`<small>${fmt(done-graded)}</small>`:""}</button></div>`;
   if(exTab==="codes"){
-    if(noPin.length)h+=`<button class="reqbar" type="button" data-x="pins"><span class="rb-i">🔑</span><b>${fmt(noPin.length)} ${noPin.length===1?"طالب جديد":"طلبة جداد"} في المجموعات من غير كود</b><i>اعمل أكوادهم ‹</i></button>`;
+    if(noPin.length)h+=`<button class="reqbar" type="button" data-x="pins"><span class="rb-i">🎓</span><b>${fmt(noPin.length)} ${noPin.length===1?"طالب جديد":"طلبة جداد"} لسه الامتحان مش ظاهر لهم في المنصة</b><i>ظبّطهم ‹</i></button>`;
     const ns=S.filter(s=>pins[s.id]&&!sent[s.id]&&(s.phone||s.parentPhone)).length;
-    h+=`<p class="hint">دوس «ابعت» جنب كل طالب، هيفتح واتساب الطالب والرسالة جاهزة فيها اللينك والكودين. ${ns?`فاضل ${fmt(ns)} لسه ماتبعتلهمش.`:"كله اتبعت ✓"}</p><div class="bklist">`+S.map(s=>{const p=pins[s.id];if(!p||!s.code)return"";
-      return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small>طالب <span class="code">${esc(s.code)}</span> · امتحان <span class="code">${esc(p)}</span></small></div><div class="bka">${s.phone||s.parentPhone?`<a class="btn ${sent[s.id]?"soft ":""}sm" href="${waLink(s.phone||s.parentPhone,exMsg(e,s,p))}" target="_blank" rel="noopener" data-x="sent" data-sid="${esc(s.id)}">${sent[s.id]?"✓ اتبعت":"ابعت"}</a>`:`<button class="btn soft sm" type="button" data-x="copy" data-sid="${esc(s.id)}">نسخ الرسالة</button>`}</div></div>`}).join("")+`</div>`}
+    h+=`<p class="hint">دوس «ابعت» جنب كل طالب، هيفتح واتساب الطالب والرسالة جاهزة فيها ميعاد الامتحان وإزاي يدخله من المنصة. ${ns?`فاضل ${fmt(ns)} لسه ماتبعتلهمش.`:"كله اتبعت ✓"}</p><div class="bklist">`+S.map(s=>{const p=pins[s.id];if(!p||!s.code)return"";
+      return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small>طالب <span class="code">${esc(s.code)}</span>${portalBySid.has(s.id)?"":` · <span class="ex-lv">⚠ المنصة لسه متفعّلتش</span>`}</small></div><div class="bka">${s.phone||s.parentPhone?`<a class="btn ${sent[s.id]?"soft ":""}sm" href="${waLink(s.phone||s.parentPhone,exMsg(e,s,p))}" target="_blank" rel="noopener" data-x="sent" data-sid="${esc(s.id)}">${sent[s.id]?"✓ اتبعت":"ابعت"}</a>`:`<button class="btn soft sm" type="button" data-x="copy" data-sid="${esc(s.id)}">نسخ الرسالة</button>`}</div></div>`}).join("")+`</div>`}
   else{
     const manual=(e.qs||[]).some(q=>!exAuto(q)),todo=S.filter(s=>{const x=subOf(s);return x&&["sub","late"].includes(subState(x,e))&&!exGrades.has(x.aid)});
     if(todo.length&&!manual)h+=`<button class="btn" type="button" data-x="autoall">صحّح الـ ${fmt(todo.length)} أوتوماتيك</button>`;
@@ -2515,32 +2551,55 @@ function exDetailHTML(e){const st=exStatus(e),[t,c]=EX_ST[st],S=exStudents(e),pi
     h+=`<div class="card ex-pub"><b>${e.published?"✓ الدرجات اتسجلت في درجات "+esc(shortMonth(e.month)):"تسجيل الدرجات"}</b><p class="hint">${e.published?"لو عدّلت درجة حد بعد كده دوس تاني عشان تتحدّث. الطالب يقدر يشوف درجته من لينك الامتحان.":"بعد ما تصحح، دوس هنا والدرجات تتسجل في «الدرجات» بتاعة شهر "+esc(shortMonth(e.month))+" وتدخل في تقارير أولياء الأمور."}</p>
       <button class="btn${exConfirm==="pub"?" confirm":""}" type="button" data-x="pub"${anyG?"":" disabled"}>${exConfirm==="pub"?"فيه طلبة سلّموا وماتصححوش، دوس تاني":e.published?"حدّث الدرجات":"سجّل الدرجات"}</button></div>`}
   return h}
-function exMsg(e,s,pin){const tch=APP.teacher||THEME.teacher;return `أهلاً ${s.name.split(" ")[0]} 👋
-امتحان «${e.title}» مع ${tch}
+function exMsg(e,s){const tch=APP.teacher||THEME.teacher,M=Number.isFinite(+e.maxLeaves)?+e.maxLeaves:3,TX=n=>n==1?"مرة واحدة":n==2?"مرتين":fmt(n)+" مرات",ph=(e.qs||[]).some(q=>q.t==="photo");return `أهلاً ${s.name.split(" ")[0]} 👋
+عندك امتحان «${e.title}» مع ${tch} على المنصة 📝
 📅 ${exWhen(e)}
-⏱ مدته ${fmt(e.dur)} دقيقة من أول ما يبدأ
+⏱ مدته ${fmt(e.dur)} دقيقة من أول ما تدوس «ابدأ»
+📋 ${fmt((e.qs||[]).length)} سؤال، من ${fmt(e.total||exTotal(e.qs))} درجة
 
-🔗 لينك الامتحان:
-${exUrl(e.id)}
+إزاي تدخل الامتحان:
+1️⃣ في الميعاد افتح منصتك:
+${portalUrl()}
+2️⃣ هتلاقي الامتحان أول حاجة في الصفحة، دوس «ادخل الامتحان»
+3️⃣ اقرا الإرشادات ودوس «ابدأ الامتحان»
+4️⃣ الأسئلة في «الامتحان»، وبتجاوب في «الإجابة»
+5️⃣ لما تخلّص دوس «سلّم الامتحان»
 
-👤 كود الطالب: ${s.code}
-🔑 كود الامتحان: ${pin}
+⚠️ مهم:
+• العداد مش بيقف حتى لو قفلت الصفحة، فابدأ وإنت فاضي
+• ${M===1?"متخرجش من صفحة الامتحان خالص، أول ما تخرج الامتحان بيتسلّم لوحده":`متخرجش من صفحة الامتحان لأي برنامج، كل خروج بيتحسب عليك${M?`، ولو خرجت ${TX(M)} الامتحان بيتسلّم لوحده`:""}`}
+• إجاباتك بتتحفظ لوحدها، ولو النت فصل ادخل من المنصة تاني وكمّل${ph?`
+• فيه أسئلة هتحلها على ورقة وتصوّرها، فجهّز ورقة وقلم`:""}
+• لو المنصة مش متفعّلة عندك، كلّمني قبل الامتحان
 
-⚠️ الكود ده ليك إنت بس، متدّيهوش لحد. بالتوفيق 💪`}
+بالتوفيق 💪`}
 /* ---------- editor ---------- */
 function exNew(){const d=new Date();d.setDate(d.getDate()+1);const ds=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
-  return{id:db.collection("exams").doc().id,isNew:true,title:"",groups:grp&&groups.has(grp)?[grp]:[],date:ds,from:"19:00",to:"21:00",dur:45,letters:"ar",maxLeaves:3,qs:[],key:{},qPages:null,aPages:null,nQ:0,nA:0,live:false,locked:false,add:{t:"mcq",n:5,m:1,o:4}}}
+  return{id:db.collection("exams").doc().id,isNew:true,title:"",groups:grp&&groups.has(grp)?[grp]:[],date:ds,from:"19:00",to:"21:00",dur:45,letters:"ar",maxLeaves:3,qs:[],key:{},qPages:null,aPages:null,nQ:0,nA:0,live:false,locked:false,newSec:{g:"السؤال الأول",pg:0}}}
 async function exEditStart(e){if(!e){exEd=exNew();renderExams(true);return}
   const o=new Date(tsMs(e.openAt)),c=new Date(tsMs(e.closeAt)),hm=x=>pad(x.getHours())+":"+pad(x.getMinutes());
   let key={};try{const k=await db.doc("examKeys/"+e.id).get();key=(k.exists&&k.data().key)||{}}catch(x){}
   const started=e.live&&[...(exSel===e.id?exSubs.values():[])].length>0;
-  exEd={id:e.id,isNew:false,title:e.title||"",groups:[...(e.groups||[])],date:o.getFullYear()+"-"+pad(o.getMonth()+1)+"-"+pad(o.getDate()),from:hm(o),to:hm(c),dur:e.dur||45,letters:e.letters||"ar",maxLeaves:Number.isFinite(+e.maxLeaves)?+e.maxLeaves:3,qs:JSON.parse(JSON.stringify(e.qs||[])),key:{...key},qPages:null,aPages:null,nQ:e.pages||0,nA:e.ansPages||0,live:!!e.live,locked:started,add:{t:"mcq",n:5,m:1,o:4}};
+  exEd={id:e.id,isNew:false,title:e.title||"",groups:[...(e.groups||[])],date:o.getFullYear()+"-"+pad(o.getMonth()+1)+"-"+pad(o.getDate()),from:hm(o),to:hm(c),dur:e.dur||45,letters:e.letters||"ar",maxLeaves:Number.isFinite(+e.maxLeaves)?+e.maxLeaves:3,qs:JSON.parse(JSON.stringify(e.qs||[])),key:{...key},qPages:null,aPages:null,nQ:e.pages||0,nA:e.ansPages||0,live:!!e.live,locked:started};
   renderExams(true);$("#scroller").scrollTop=0}
-function exEditHTML(){const E=exEd,L=EX_LET[E.letters]||EX_LET.ar,lock=E.locked,tot=exTotal(E.qs),gl=grpList();
+/* sections = main questions: a question with «g» starts one (title), «pg» = its page in the exam file, «L» = an MCQ's own letters */
+const AR_ORD=["الأول","التاني","التالت","الرابع","الخامس","السادس","السابع","التامن","التاسع","العاشر","الحادي عشر","التاني عشر"];
+const qLet=(q,e)=>EX_LET[q.L||e.letters]||EX_LET.ar;
+function exSecs(Q){const out=[];(Q||[]).forEach((q,i)=>{if(i===0||q.g!=null)out.push({i0:i,i1:i+1,g:q.g||"",pg:q.pg||0});else out[out.length-1].i1=i+1});return out}
+function exAddOf(E,si){E.adds=E.adds||{};return E.adds[si]||(E.adds[si]={t:"mcq",n:5,m:1})}
+function exInsQs(E,at,list){E.qs.splice(at,0,...list);const k={};Object.keys(E.key).forEach(j=>{j=+j;k[j>=at?j+list.length:j]=E.key[j]});E.key=k;E.adds={}}
+function exEditHTML(){const E=exEd,lock=E.locked,tot=exTotal(E.qs),gl=grpList();
   const qRow=(q,i)=>`<div class="exq" data-i="${i}"><input class="exq-l" data-qf="l" value="${esc(q.l||String(i+1))}" aria-label="رقم السؤال"${lock?" disabled":""}><span class="tag">${EX_T[q.t]}</span>
     ${q.t==="mcq"?`<select data-qf="o"${lock?" disabled":""}>${[2,3,4,5,6].map(n=>`<option value="${n}"${(q.o||4)===n?" selected":""}>${fmt(n)} اختيارات</option>`).join("")}</select>`:""}
     <label class="exq-m"><input type="number" inputmode="decimal" min="0" step="0.5" data-qf="m" value="${esc(q.m)}"${lock?" disabled":""}><small>درجة</small></label>${lock?"":`<button class="exq-x" type="button" data-x="qdel" aria-label="مسح السؤال">✕</button>`}
-    ${exAuto(q)?`<div class="exq-k">${(q.t==="tf"?["✓ صح","✗ غلط"]:L.slice(0,q.o||4)).map((x,k)=>`<button type="button" class="chip${E.key[i]===k?" on":""}" data-x="key" data-k="${k}"${lock?" disabled":""}>${x}</button>`).join("")}${E.key[i]==null?`<small class="exq-need">دوس الإجابة الصح</small>`:""}</div>`:`<small class="exq-man">${q.t==="text"?"الطالب بيكتب الإجابة، وإنت بتصححها":"الطالب بيحل على ورقة ويصوّرها"}</small>`}</div>`;
+    ${exAuto(q)?`<div class="exq-k">${(q.t==="tf"?["✓ صح","✗ غلط"]:qLet(q,E).slice(0,q.o||4)).map((x,k)=>`<button type="button" class="chip${E.key[i]===k?" on":""}" data-x="key" data-k="${k}"${lock?" disabled":""}>${x}</button>`).join("")}${E.key[i]==null?`<small class="exq-need">دوس الإجابة الصح</small>`:""}</div>`:`<small class="exq-man">${q.t==="text"?"الطالب بيكتب الإجابة، وإنت بتصححها":"الطالب بيحل على ورقة ويصوّرها"}</small>`}</div>`;
+  const secHTML=(S,si)=>{const Q=E.qs.slice(S.i0,S.i1),mcq=Q.filter(q=>q.t==="mcq"),sl=(mcq[0]&&mcq[0].L)||"",ad=exAddOf(E,si),pts=Q.reduce((x,q)=>x+(Number(q.m)||0),0);
+    return `<div class="exsec" data-s="${si}"><div class="exsec-h"><input class="exsec-t" data-sf="g" value="${esc(S.g||"")}" placeholder="السؤال ${AR_ORD[si==="new"?exSecs(E.qs).length:si]||""}" aria-label="اسم السؤال الرئيسي"${lock?" disabled":""}>
+      <label class="exsec-pg"><small>صفحة</small><input type="number" inputmode="numeric" min="1" max="${E.nQ||99}" data-sf="pg" value="${S.pg||""}" placeholder="—"${lock?" disabled":""}></label>${lock?"":`<button class="exq-x${E.sDel===si?" confirm":""}" type="button" data-x="sdel" aria-label="مسح السؤال الرئيسي">${E.sDel===si?"متأكد؟":"✕"}</button>`}</div>
+      ${Q.length?`<small class="exsec-sum">${fmt(Q.length)} ${Q.length===1?"فرع":"فروع"}، ${fmt(pts)} ${pts>2&&pts<11?"درجات":"درجة"}</small>`:""}
+      ${mcq.length&&!lock?`<div class="seg exsec-let" role="group" aria-label="شكل الاختيارات">${[["ar","أ ب ج د"],["en","a b c d"],["num","1 2 3 4"]].map(([k,l])=>`<button type="button" data-x="slet" data-l="${k}" aria-pressed="${(sl||E.letters)===k}"><span dir="${k==="ar"?"rtl":"ltr"}">${l}</span></button>`).join("")}</div>`:""}
+      ${Q.length?`<div class="exqs">${Q.map((q,j)=>qRow(q,S.i0+j)).join("")}</div>`:""}
+      ${lock?"":`<div class="ex-add"><select data-a="t">${Object.entries(EX_T).map(([k,v])=>`<option value="${k}"${ad.t===k?" selected":""}>${v}</option>`).join("")}</select><label>عدد<input type="number" inputmode="numeric" min="1" max="60" data-a="n" value="${ad.n}"></label><label>درجة كل فرع<input type="number" inputmode="decimal" min="0" step="0.5" data-a="m" value="${ad.m}"></label><button class="btn" type="button" data-x="sadd">ضيف</button></div>`}</div>`};
   const file=(k,n,lbl,sub)=>`<button class="ex-file${n?" ok":""}" type="button" data-x="file" data-k="${k}"${lock&&k==="q"?" disabled":""}><span class="ex-fi">${n?"✓":k==="q"?"📄":"✅"}</span><span><b>${lbl}</b><small>${n?fmt(n)+" "+(n===1?"صفحة":"صفحات")+"، دوس لو عايز تغيّره":sub}</small></span></button>`;
   return `<div class="ex-hd"><button class="gh-back" type="button" data-x="cancel">› رجوع</button><b>${E.isNew?"امتحان جديد":"تعديل الامتحان"}</b></div>
   <section class="card"><label class="af">اسم الامتحان<input data-f="title" value="${esc(E.title)}" placeholder="مثلاً: امتحان الوحدة الأولى"></label>
@@ -2549,13 +2608,11 @@ function exEditHTML(){const E=exEd,L=EX_LET[E.letters]||EX_LET.ar,lock=E.locked,
       <label>يفتح الساعة<input type="time" data-f="from" value="${esc(E.from)}"></label><label>يقفل الساعة<input type="time" data-f="to" value="${esc(E.to)}"></label></div>
     <p class="hint">الطالب يبدأ في أي وقت بين الساعتين وياخد المدة كاملة، بس لازم يخلّص قبل ما الامتحان يقفل.</p>
     <div class="af">لو الطالب خرج من الامتحان<div class="seg" role="group">${[[1,"يتسلّم من أول مرة"],[2,"بعد مرتين"],[3,"بعد ٣ مرات"]].map(([v,l])=>`<button type="button" data-x="maxl" data-v="${v}" aria-pressed="${+E.maxLeaves===v}">${l}</button>`).join("")}</div></div>
-    <p class="hint">${+E.maxLeaves===1?"أول ما الطالب يخرج من صفحة الامتحان، الامتحان بيتسلّم لوحده على طول.":"كل مرة يخرج من الصفحة الامتحان بيتقفل، ومش بيفتح غير لما الطالب يكتب كود الامتحان تاني."+(+E.maxLeaves?" ولو خرج "+(+E.maxLeaves===2?"مرتين":fmt(E.maxLeaves)+" مرات")+" بيتسلّم لوحده.":"")}</p></section>
+    <p class="hint">${+E.maxLeaves===1?"أول ما الطالب يخرج من صفحة الامتحان، الامتحان بيتسلّم لوحده على طول.":"كل مرة يخرج من صفحة الامتحان بتتحسب عليه."+(+E.maxLeaves?" ولو خرج "+(+E.maxLeaves===2?"مرتين":fmt(E.maxLeaves)+" مرات")+" بيتسلّم لوحده.":"")}</p></section>
   <section class="card"><b>ملفات الامتحان</b>${file("q",E.nQ,"ملف الامتحان","PDF أو صور · الطالب بيشوفه زي ما هو")}${file("a",E.nA,"الإجابات النموذجية","اختياري · محدش بيشوفه غيرك، بيظهرلك وإنت بتصحح")}<span class="hint" id="exProg"></span></section>
   <section class="card"><div class="ex-qh"><b>ورقة الإجابة</b><span class="tag">${fmt(E.qs.length)} سؤال، ${fmt(tot)} درجة</span></div>
-    ${lock?`<p class="hint">⚠ فيه طلبة بدأوا الامتحان، فمش هينفع تغيّر الأسئلة أو ملف الامتحان. تقدر تعدّل الميعاد والمدة بس.</p>`:`<p class="hint">ضيف الأسئلة بنفس ترتيبها في الملف. مثلاً: ١٠ اختيار، بعدين ٥ صح وغلط، بعدين سؤالين كتابة.</p>
-    <div class="af">شكل الاختيارات<div class="seg" role="group">${[["ar","أ ب ج د"],["en","a b c d"],["num","1 2 3 4"]].map(([k,l])=>`<button type="button" data-x="let" data-l="${k}" aria-pressed="${E.letters===k}">${l}</button>`).join("")}</div></div>
-    <div class="ex-add"><select data-a="t">${Object.entries(EX_T).map(([k,v])=>`<option value="${k}"${E.add.t===k?" selected":""}>${v}</option>`).join("")}</select><label>عدد<input type="number" inputmode="numeric" min="1" max="60" data-a="n" value="${E.add.n}"></label><label>درجة كل سؤال<input type="number" inputmode="decimal" min="0" step="0.5" data-a="m" value="${E.add.m}"></label><button class="btn" type="button" data-x="qadd">ضيف</button></div>`}
-    <div class="exqs">${E.qs.map(qRow).join("")||`<p class="hint">مفيش أسئلة لسه.</p>`}</div></section>
+    ${lock?`<p class="hint">⚠ فيه طلبة بدأوا الامتحان، فمش هينفع تغيّر الأسئلة أو ملف الامتحان. تقدر تعدّل الميعاد والمدة بس.</p>`:`<p class="hint">قسّمها زي ورقة الامتحان: كل سؤال رئيسي ليه نوعه وشكل اختياراته ودرجاته، واربطه بالصفحة بتاعته في الملف عشان الطالب يفتحها بدوسة.</p>`}
+    ${exSecs(E.qs).map((S,si)=>secHTML(S,si)).join("")}${lock?"":E.newSec?secHTML({i0:E.qs.length,i1:E.qs.length,g:E.newSec.g,pg:E.newSec.pg},"new"):`<button class="btn soft ex-snew" type="button" data-x="snew">＋ سؤال رئيسي جديد</button>`}</section>
   <div class="prow ex-save"><button class="btn big" type="button" data-x="save" data-p="1">${E.live?"حفظ التعديل":"نشر الامتحان"}</button>${E.live?"":`<button class="btn soft" type="button" data-x="save" data-p="0">حفظ كمسودة</button>`}</div>`}
 /* PDF / pictures → page pictures */
 async function exPdfLib(){if(window.pdfjsLib)return window.pdfjsLib;await loadScript("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js");window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";return window.pdfjsLib}
@@ -2579,7 +2636,13 @@ const exPin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return Str
 async function exMakePins(e){/* every student in the exam groups gets his own 6-digit exam code */
   await fixCodes();const k=(await db.doc("examKeys/"+e.id).get()).data()||{},pins={...(k.pins||{})},S=exStudents(e).filter(s=>s.code);let n=0;
   for(const s of S){if(pins[s.id])continue;const p=exPin();await db.doc("examAccess/"+e.id+"_"+s.code+"_"+p).set({eid:e.id,sid:s.id,name:s.name,code:s.code});pins[s.id]=p;n++}
-  await db.doc("examKeys/"+e.id).set({pins},{merge:true});return n}
+  await db.doc("examKeys/"+e.id).set({pins},{merge:true});pinC.set(e.id,pins);return n}
+/* the exam codes go inside each student's own portal page, so he enters from the portal without typing a code */
+const pinC=new Map();
+async function examPins(){const out={};for(const e of exams.values()){if(!e.live)continue;const c=tsMs(e.closeAt);if(c<Date.now()-86400000*45)continue;
+  try{let p=pinC.get(e.id);if(!p){const k=await db.doc("examKeys/"+e.id).get();p=(k.exists&&k.data().pins)||{};pinC.set(e.id,p)}
+    if(c>Date.now()&&exStudents(e).some(s=>s.code&&!p[s.id])){await exMakePins(e);p=pinC.get(e.id)}
+    out[e.id]=p}catch(x){}}return out}
 async function exSave(pub){if(exBusy)return;const E=exEd;
   const err=m=>{toast(m);return false};
   if(!E.title.trim())return err("اكتب اسم الامتحان");
@@ -2593,34 +2656,34 @@ async function exSave(pub){if(exBusy)return;const E=exEd;
   try{const old=exams.get(E.id)||{},TS=firebase.firestore.Timestamp;
     if(E.qPages)await exWritePages("examPages",E.id,E.qPages,old.pages);
     if(E.aPages)await exWritePages("examAnsPages",E.id,E.aPages,old.ansPages);
-    const qs=E.qs.map((q,i)=>{const x={t:q.t,m:Number(q.m)||0,l:String(q.l||i+1).slice(0,8)};if(q.t==="mcq")x.o=q.o||4;return x}),key={};qs.forEach((q,i)=>{if(exAuto(q)&&E.key[i]!=null)key[i]=E.key[i]});
+    const qs=E.qs.map((q,i)=>{const x={t:q.t,m:Number(q.m)||0,l:String(q.l||i+1).slice(0,8)};if(q.t==="mcq"){x.o=q.o||4;if(q.L)x.L=q.L}if(q.g!=null){x.g=String(q.g).slice(0,60);if(+q.pg>0)x.pg=Math.round(+q.pg)}return x}),key={};qs.forEach((q,i)=>{if(exAuto(q)&&E.key[i]!=null)key[i]=E.key[i]});
     const live=!!(pub||E.live),m=E.date.slice(0,7);
     const doc={title:E.title.trim().slice(0,80),groups:E.groups,openAt:TS.fromMillis(o.getTime()),closeAt:TS.fromMillis(c.getTime()),dur,letters:E.letters,maxLeaves:+E.maxLeaves||0,qs,total:exTotal(qs),pages:E.nQ,ansPages:E.nA,month:m,live,teacher:APP.teacher||THEME.teacher,subject:APP.subject||THEME.subject,published:!!old.published,createdAt:old.createdAt||Date.now()};
     if(E.locked){delete doc.qs;delete doc.total;delete doc.pages}
     await db.doc("exams/"+E.id).set(doc,{merge:true});
     if(!E.locked)await db.doc("examKeys/"+E.id).set({key},{merge:true});
-    let n=0;if(live){const p=$("#exProg");if(p)p.textContent="بيعمل أكواد الطلبة…";n=await exMakePins({...old,...doc,id:E.id})}
+    let n=0;if(live){const p=$("#exProg");if(p)p.textContent="بيعمل أكواد الطلبة…";n=await exMakePins({...old,...doc,id:E.id});schedulePub()}
     exEd=null;exBusy=false;toast(live?(E.live?"✓ اتحفظ التعديل":"✓ الامتحان اتنشر"):"✓ اتحفظ كمسودة");exTab="codes";exOpen(E.id)}
   catch(x){exBusy=false;document.querySelectorAll("[data-x=save]").forEach(b=>b.disabled=false);const p=$("#exProg");if(p)p.textContent="";toast("ماتحفظش، اتأكد من النت وجرّب تاني")}}
 async function exDelete(e){toast("بيمسح الامتحان…");
   try{const del=async(col,field,val)=>{const sn=await db.collection(col).where(field,"==",val).get();for(let i=0;i<sn.docs.length;i+=20)await Promise.all(sn.docs.slice(i,i+20).map(d=>db.doc(col+"/"+d.id).delete()))};
     await del("subPhotos","eid",e.id);await del("subs","eid",e.id);await del("examGrades","eid",e.id);await del("examAccess","eid",e.id);
     for(let i=0;i<(e.pages||0);i++)await db.doc("examPages/"+e.id+"_"+i).delete();for(let i=0;i<(e.ansPages||0);i++)await db.doc("examAnsPages/"+e.id+"_"+i).delete();
-    await db.doc("examKeys/"+e.id).delete();await db.doc("exams/"+e.id).delete();exOpen(null);toast("اتمسح الامتحان")}
+    await db.doc("examKeys/"+e.id).delete();await db.doc("exams/"+e.id).delete();pinC.delete(e.id);exOpen(null);toast("اتمسح الامتحان")}
   catch(x){toast("ماتمسحش كله، جرّب تاني")}}
 /* ---------- grading ---------- */
 function exAutoMarks(e,sub,key){const M={};(e.qs||[]).forEach((q,i)=>{const a=(sub.answers||{})[i];if(exAuto(q))M[i]=a!=null&&key[i]!=null&&Number(a)===Number(key[i])?Number(q.m)||0:0});return M}
 async function exGrade(aid){const e=exams.get(exSel),s=exSubs.get(aid);if(!e||!s)return;const key=(exKey&&exKey.key)||{},g=exGrades.get(aid);
   exGr={aid,marks:{...exAutoMarks(e,s,key),...((g&&g.marks)||{})},note:(g&&g.note)||""};drawGrader();$("#exModal").hidden=false;$("#exSheet").scrollTop=0;
   if(!exPhotoCache[aid]&&(e.qs||[]).some(q=>q.t==="photo")){try{const sn=await db.collection("subPhotos").where("acc","==",aid).get();const P={};sn.docs.forEach(d=>{const x=d.data();P[x.q+"_"+x.n]=x.data});exPhotoCache[aid]=P}catch(x){exPhotoCache[aid]={}}if(exGr&&exGr.aid===aid)drawGrader()}}
-function drawGrader(){const e=exams.get(exSel),s=exSubs.get(exGr.aid);if(!e||!s)return;const key=(exKey&&exKey.key)||{},L=EX_LET[e.letters]||EX_LET.ar,A=s.answers||{},P=exPhotoCache[exGr.aid];
+function drawGrader(){const e=exams.get(exSel),s=exSubs.get(exGr.aid);if(!e||!s)return;const key=(exKey&&exKey.key)||{},A=s.answers||{},P=exPhotoCache[exGr.aid];
   const tot=(e.qs||[]).reduce((a,q,i)=>a+(Number(exGr.marks[i])||0),0),st=tsMs(s.startedAt),en=s.submitted?tsMs(s.submittedAt):Math.min(st+e.dur*60000,tsMs(e.closeAt)),mins=Math.round((en-st)/60000);
-  const ansTxt=(q,a)=>q.t==="tf"?(a===0?"✓ صح":a===1?"✗ غلط":""):q.t==="mcq"?(a!=null?L[a]:""):"";
+  const ansTxt=(q,a)=>q.t==="tf"?(a===0?"✓ صح":a===1?"✗ غلط":""):q.t==="mcq"?(a!=null?qLet(q,e)[a]:""):"";
   const rows=(e.qs||[]).map((q,i)=>{const a=A[i],m=exGr.marks[i];let body="";
     if(exAuto(q)){const ok=a!=null&&Number(a)===Number(key[i]);body=`<div class="gq-a"><span class="gq-ans ${a==null?"":ok?"ok":"bad"}">${a==null?"ماجاوبش":esc(ansTxt(q,a))}</span>${a!=null&&!ok?`<small>الصح: ${esc(ansTxt(q,key[i]))}</small>`:""}</div>`}
     else if(q.t==="text")body=`<pre class="gq-txt" dir="auto">${a?esc(a):`<span class="muted">ماكتبش حاجة</span>`}</pre>`;
     else{const p=(a&&a.p)||[];body=p.length?`<div class="gq-ph">${p.map(n=>P?P[i+"_"+n]?`<img src="${P[i+"_"+n]}" alt="صورة" data-x="zoomimg">`:"":`<span class="vload"><i></i><i></i><i></i></span>`).join("")}</div>`:`<span class="muted">مارفعش صور</span>`}
-    return `<div class="gq"><div class="gq-h"><span class="q-n">${esc(q.l||i+1)}</span><span class="tag">${EX_T[q.t]}</span><label class="gq-m"><input type="number" inputmode="decimal" min="0" max="${q.m}" step="0.5" data-gm="${i}" value="${m==null?"":m}" placeholder="—"><small>/ ${fmt(q.m)}</small></label></div>${body}</div>`}).join("");
+    return (q.g?`<div class="gq-sec">${esc(q.g)}</div>`:"")+`<div class="gq"><div class="gq-h"><span class="q-n">${esc(q.l||i+1)}</span><span class="tag">${EX_T[q.t]}</span><label class="gq-m"><input type="number" inputmode="decimal" min="0" max="${q.m}" step="0.5" data-gm="${i}" value="${m==null?"":m}" placeholder="—"><small>/ ${fmt(q.m)}</small></label></div>${body}</div>`}).join("");
   const lv=(s.leaves||[]).filter(x=>!x.p),ids=exOrder(),pos=ids.indexOf(exGr.aid),forced=s.submitted&&+e.maxLeaves&&lv.length>=+e.maxLeaves;
   $("#exSheet").innerHTML=`<div class="ah"><div><b>${esc(s.name)}</b><span class="ghint">${forced?`<b class="ex-lv">اتسلّم لوحده بسبب الخروج</b>`:s.submitted?"سلّم":"الوقت خلص"} بعد ${fmt(mins)} دقيقة${lv.length?` · <b class="ex-lv">⚠ خرج من الصفحة ${fmt(lv.length)} ${lv.length===1?"مرة":"مرات"} (${fmt(Math.round(lv.reduce((a,x)=>a+(x.s||0),0)/60*10)/10)} دقيقة)</b>`:""}</span></div><button class="iconbtn x" data-x="gclose" type="button" aria-label="قفل">✕</button></div>
     ${e.ansPages?`<button class="btn soft sm" type="button" data-x="ans">${exAnsImgs&&exAnsImgs.show?"اخفي الإجابات النموذجية":"📖 الإجابات النموذجية"}</button>${exAnsImgs&&exAnsImgs.show?`<div class="gq-ans-pages">${exAnsImgs.list.map(d=>d?`<img src="${d}" alt="" data-x="zoomimg">`:`<span class="vload"><i></i><i></i><i></i></span>`).join("")}</div>`:""}`:""}
@@ -2663,26 +2726,35 @@ $("#examsView").addEventListener("click",async ev=>{const b=ev.target.closest("[
   if(x==="del"&&e){if(exConfirm!=="del"){exConfirm="del";renderExams();setTimeout(()=>{if(exConfirm==="del"){exConfirm=null;renderExams()}},3500);return}exConfirm=null;exDelete(e);return}
   if(x==="pins"&&e){b.disabled=true;try{const n=await exMakePins(e);toast("✓ اتعمل "+fmt(n)+" كود")}catch(y){toast("ماتعملتش، جرّب تاني")}return}
   if(x==="sent"&&e){const sid=b.dataset.sid;setTimeout(()=>db.doc("examKeys/"+e.id).set({sent:{[sid]:true}},{merge:true}).catch(()=>{}),300);return}
-  if(x==="copy"&&e){const s=students.get(b.dataset.sid),p=((exKey&&exKey.pins)||{})[b.dataset.sid];if(!s)return;try{await navigator.clipboard.writeText(exMsg(e,s,p));toast("الرسالة اتنسخت · مفيش رقم ولي أمر للطالب ده")}catch(y){toast("مفيش رقم ولي أمر، ضيفه من بطاقة الطالب")}return}
+  if(x==="copy"&&e){const s=students.get(b.dataset.sid);if(!s)return;try{await navigator.clipboard.writeText(exMsg(e,s));toast("الرسالة اتنسخت · مفيش رقم للطالب ده")}catch(y){toast("مفيش رقم للطالب، ضيفه من بطاقة الطالب")}return}
   if(x==="grade"){exGrade(b.dataset.aid);return}
   if(x==="autoall"){b.disabled=true;await exAutoAll();return}
   if(x==="pub"){exPublish();return}
   if(!exEd)return;const E=exEd;
   if(x==="grp"){const g=b.dataset.g;E.groups=E.groups.includes(g)?E.groups.filter(y=>y!==g):[...E.groups,g];b.setAttribute("aria-pressed",E.groups.includes(g));return}
-  if(x==="let"){E.letters=b.dataset.l;renderExams(true);return}
+  const sec=b.closest(".exsec"),si=sec?sec.dataset.s:null,S=si==null?null:si==="new"?{i0:E.qs.length,i1:E.qs.length}:exSecs(E.qs)[+si];
+  if(x==="snew"){E.newSec={g:"السؤال "+(AR_ORD[exSecs(E.qs).length]||fmt(exSecs(E.qs).length+1)),pg:0};renderExams(true);return}
+  if(x==="slet"&&S){E.qs.slice(S.i0,S.i1).forEach(q=>{if(q.t==="mcq")q.L=b.dataset.l});renderExams(true);return}
+  if(x==="sadd"&&S){const ad=exAddOf(E,si),n=Math.max(1,Math.min(60,Math.round(ad.n)||1)),m=Number(ad.m),Q=E.qs.slice(S.i0,S.i1),L0=(Q.find(q=>q.t==="mcq")||{}).L,list=[];
+    for(let i=0;i<n;i++){const q={t:ad.t,m:isNaN(m)?1:m,l:String(Q.length+i+1)};if(q.t==="mcq"){q.o=4;if(L0)q.L=L0}list.push(q)}
+    if(si==="new"){list[0].g=E.newSec.g||"";if(+E.newSec.pg>0)list[0].pg=+E.newSec.pg;E.newSec=null}
+    exInsQs(E,S.i1,list);renderExams(true);return}
+  if(x==="sdel"&&S){if(si==="new"){E.newSec=null;renderExams(true);return}
+    if(E.sDel!==+si){E.sDel=+si;renderExams(true);setTimeout(()=>{if(exEd&&exEd.sDel===+si){exEd.sDel=null;renderExams(true)}},3000);return}
+    E.sDel=null;const n=S.i1-S.i0;E.qs.splice(S.i0,n);const k={};Object.keys(E.key).forEach(j=>{j=+j;if(j<S.i0)k[j]=E.key[j];else if(j>=S.i1)k[j-n]=E.key[j]});E.key=k;E.adds={};renderExams(true);return}
   if(x==="maxl"){E.maxLeaves=+b.dataset.v;renderExams(true);return}
   if(x==="file"){exPick(b.dataset.k);return}
-  if(x==="qadd"){const n=Math.max(1,Math.min(60,Math.round(E.add.n)||1)),m=Number(E.add.m);for(let i=0;i<n;i++){const q={t:E.add.t,m:isNaN(m)?1:m,l:String(E.qs.length+1)};if(q.t==="mcq")q.o=E.add.o||4;E.qs.push(q)}renderExams(true);return}
   const row=b.closest(".exq"),i=row?+row.dataset.i:-1;
-  if(x==="qdel"&&i>=0){E.qs.splice(i,1);const k={};Object.keys(E.key).forEach(j=>{j=+j;if(j<i)k[j]=E.key[j];else if(j>i)k[j-1]=E.key[j]});E.key=k;renderExams(true);return}
+  if(x==="qdel"&&i>=0){const q0=E.qs[i],nx=E.qs[i+1];if(q0.g!=null&&nx&&nx.g==null){nx.g=q0.g;if(q0.pg)nx.pg=q0.pg}E.qs.splice(i,1);E.adds={};const k={};Object.keys(E.key).forEach(j=>{j=+j;if(j<i)k[j]=E.key[j];else if(j>i)k[j-1]=E.key[j]});E.key=k;renderExams(true);return}
   if(x==="key"&&i>=0){const k=+b.dataset.k;E.key[i]=E.key[i]===k?null:k;if(E.key[i]==null)delete E.key[i];renderExams(true);return}
   if(x==="save"){exSave(b.dataset.p==="1");return}
 });
 $("#examsView").addEventListener("input",ev=>{if(!exEd)return;const t=ev.target,E=exEd;
   if(t.dataset.f){E[t.dataset.f]=t.value;return}
-  if(t.dataset.a){E.add[t.dataset.a]=t.dataset.a==="t"?t.value:Number(t.value);return}
+  if(t.dataset.a){const si=t.closest(".exsec").dataset.s;exAddOf(E,si)[t.dataset.a]=t.dataset.a==="t"?t.value:Number(t.value);return}
+  if(t.dataset.sf){const si=t.closest(".exsec").dataset.s,v=t.dataset.sf==="pg"?Math.max(0,Math.round(Number(t.value)||0)):t.value;if(si==="new"){E.newSec[t.dataset.sf]=v;return}const S=exSecs(E.qs)[+si];if(!S)return;const q0=E.qs[S.i0];if(q0.g==null)q0.g="";q0[t.dataset.sf]=v;return}
   const row=t.closest(".exq");if(row&&t.dataset.qf){const q=E.qs[+row.dataset.i];if(t.dataset.qf==="o"){q.o=+t.value;Object.keys(E.key).forEach(j=>{if(+j===+row.dataset.i&&E.key[j]>=q.o)delete E.key[j]});renderExams(true)}else if(t.dataset.qf==="m")q.m=Number(t.value);else q.l=t.value}});
-$("#examsView").addEventListener("change",ev=>{if(!exEd)return;const t=ev.target;if(t.dataset.a==="t"){exEd.add.t=t.value;exEd.add.m=t.value==="text"?2:t.value==="photo"?5:1;exEd.add.n=t.value==="mcq"||t.value==="tf"?5:1;renderExams(true)}});
+$("#examsView").addEventListener("change",ev=>{if(!exEd)return;const t=ev.target;if(t.dataset.a==="t"){const ad=exAddOf(exEd,t.closest(".exsec").dataset.s);ad.t=t.value;ad.m=t.value==="text"?2:t.value==="photo"?5:1;ad.n=t.value==="mcq"||t.value==="tf"?5:1;renderExams(true)}});
 $("#exModal").addEventListener("click",ev=>{const b=ev.target.closest("[data-x]");if(ev.target.id==="exModal"||(b&&b.dataset.x==="gclose")){$("#exModal").hidden=true;exGr=null;return}if(!b)return;
   if(b.dataset.x==="gsave")exSaveGrade();else if(b.dataset.x==="ans")exLoadAns();else if(b.dataset.x==="zoomimg")b.classList.toggle("zoomed")});
 $("#exModal").addEventListener("input",ev=>{if(!exGr)return;const t=ev.target;if(t.dataset.gm!=null){exGr.marks[t.dataset.gm]=t.value===""?null:Number(t.value);const e=exams.get(exSel);const tot=(e.qs||[]).reduce((a,q,i)=>a+(Number(exGr.marks[i])||0),0);$("#gTot").innerHTML=`${fmt(tot)}<small>/${fmt(e.total)}</small>`}else if(t.dataset.gn!=null)exGr.note=t.value});
@@ -2796,7 +2868,8 @@ $("#staffOut").onclick=()=>{if($("#staffOut").dataset.c){signOutAll();return}$("
 let ptCfg={mfa:false,max:5,lock:30,days:30},pcodes=new Map(),triesBySid=new Map(),sessBySid=new Map(),secSendAll=false;
 let portalBySid=new Map(),pubCache=null,pubTimer=0,pubBusy=false,keysDone=null;
 const portalUrl=()=>appUrl()+"student.html";
-const phone10=p=>String(p||"").replace(/\D/g,"").slice(-10);
+function enD(s){return String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))}/* Arabic keyboard digits → 0-9 */
+const phone10=p=>enD(p).replace(/\D/g,"").slice(-10);
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 const stab=v=>v&&typeof v==="object"?(Array.isArray(v)?"["+v.map(stab).join(",")+"]":"{"+Object.keys(v).sort().filter(k=>v[k]!==undefined).map(k=>JSON.stringify(k)+":"+stab(v[k])).join(",")+"}"):JSON.stringify(v);
 const portalHash=(code,ph)=>sha("mrj-portal|"+code+"|"+phone10(ph));
@@ -2822,7 +2895,7 @@ async function syncPortalKeys(){if(ROLE!=="owner"||!db)return;
     for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([t,p,d])=>t==="set"?b.set(db.doc(p),d):b.delete(db.doc(p)));await b.commit()}
   }catch(e){}}
 /* one message to the student with everything: link, his code, how to activate, and his security code */
-function portalMsg(s){const tch=APP.teacher||THEME.teacher,pc=ptCfg.mfa;return `أهلاً ${s.name.split(" ")[0]} 👋
+function portalMsg(s){const tch=APP.teacher||THEME.teacher,pc=ptCfg.mfa,lc=pcodes.get(s.id),tr=triesBySid.get(s.id),lcOk=lc&&!(tr&&tr.last===lc);return `أهلاً ${s.name.split(" ")[0]} 👋
 دي منصتك مع ${tch} 🎓
 فيها الدروس والفيديوهات والمذكرات، واللايف، وامتحاناتك ودرجاتك، وتقاريرك وحضورك.
 
@@ -2835,7 +2908,9 @@ ${portalUrl()}
 1️⃣ افتح اللينك ودوس «أول مرة؟ فعّل حسابك»
 2️⃣ اكتب كودك ورقم ولي أمرك اللي متسجّل عندي
 3️⃣ اختار باسورد لنفسك واحفظه${pc?`
-4️⃣ المنصة هتطلب «كود الدخول»: كلّمني وأنا أبعتهولك في رسالة لوحده 🔒`:""}
+4️⃣ بعد ما تفعّل حسابك، المنصة هتطلب «كود الدخول» مرة واحدة 🔒${lcOk?`
+كود الدخول بتاعك: *${lc}*`:`
+كلّمني وأنا أبعتهولك`}`:""}
 
 📲 ثبّت المنصة على شاشة موبايلك عشان تفتحها بلمسة زي أي أبلكيشن:
 • آيفون: افتح اللينك من *Safari* (لو فتح جوه واتساب دوس ⋯ وبعدين «افتح في Safari»)، وبعدين دوس زرار المشاركة ⬆️ واختار «إضافة إلى الشاشة الرئيسية».
@@ -2863,8 +2938,7 @@ function loginCodeMsg(s,c){return `🔒 كود الدخول بتاعك يا ${s.
 
 *${c}*
 
-اكتبه في المنصة دلوقتي. الكود ده بيشتغل *مرة واحدة بس*، ولو عملت خروج هتحتاج كود جديد.
-متدّيهوش لأي حد.`}
+هتكتبه في المنصة بعد ما تفعّل حسابك أو تدخل من موبايل جديد. الكود ده بيشتغل *مرة واحدة بس*، ولو عملت خروج هتحتاج كود جديد.`}
 function pcodeMsg(s,c){const tch=APP.teacher||THEME.teacher;return `🔒 كود الأمان الخاص بـ ${s.name.split(" ").slice(0,2).join(" ")} على منصة ${tch}:
 
 *${c}*
@@ -2881,7 +2955,7 @@ function renderSecurity(){const box=$("#secBox");if(!box)return;const c=ptCfg;
   <div class="sec-row"><b>لما المحاولات تخلص، يتقفل</b>${seg("lock",LOCKS)}</div>
   <div class="sec-row"><b>الموبايل يفضل متذكّر لمدة</b><small>طول ما مش عامل خروج. بعدها يحتاج كود دخول جديد</small>${seg("days",[[7,"أسبوع"],[30,"شهر"],[90,"٣ شهور"]])}</div>`;
   if(locked.length)h+=`<div class="sec-row"><b>⛔ حسابات مقفولة دلوقتي</b><div class="sec-l">${locked.map(s=>`<div class="sec-it lk"><span class="nt"><b>${esc(s.name)}</b><small>${fmt(triesBySid.get(s.id).n)} محاولات غلط لكود الدخول</small></span><button class="btn sm" type="button" data-unlock="${esc(s.id)}">افتح</button></div>`).join("")}</div></div>`;
-  h+=`<div class="sec-row"><b>رسالة المنصة للطلبة</b><small>رسالة فيها اللينك وكود الطالب وخطوات الدخول. كود الدخول بتبعته من ملف كل طالب لما يطلبه.</small>
+  h+=`<div class="sec-row"><b>رسالة المنصة للطلبة</b><small>رسالة واحدة فيها اللينك وكود الطالب وكود الدخول وخطوات التفعيل والتثبيت.</small>
     <button class="btn soft" type="button" data-sec="list">${secSendAll?"اخفي القايمة":"ابعت المنصة للطلبة ("+fmt(L.length)+")"}</button>
     ${secSendAll?`<div class="sec-l">${L.map(s=>{const pc=pcodes.get(s.id),par=s.phone||s.parentPhone;return `<div class="sec-it"><span class="nt"><b>${esc(s.name)}</b><small>كود ${esc(s.code)}</small></span>${par?`<a class="btn soft sm" href="${waLink(par,portalMsg(s))}" target="_blank" rel="noopener" data-sent>ابعت</a>`:""}</div>`}).join("")}</div>`:""}</div>
   <p class="hint">🔒 كود الدخول بيتأكد منه سيرفر Firebase نفسه: بيشتغل مرة واحدة بس، والمحاولات الغلط بتتعد عليه. يعني حتى لو حد خمّن باسورد طالب، أو شاف كود اتستخدم قبل كده، مش هيقدر يدخل.</p>`;
@@ -2922,16 +2996,16 @@ function pubMonth(s,m,D){if(s.createdAt&&s.createdAt>=monthEnd(m))return null;if
   const ex=examsOf(D.G).filter(e=>e.scores&&has(e.scores[s.id])).map(e=>{const all=Object.values(e.scores||{}).map(Number).filter(n=>!isNaN(n)).sort((a,b)=>b-a);return{n:e.name||"امتحان",sc:Number(e.scores[s.id]),of:Number(e.outOf)||20,top:all[0],rk:all.indexOf(Number(e.scores[s.id]))+1,cnt:all.length}});
   const fee=Number(s.fee)||0,amt=p?Number(p.amount)||0:0;
   return{fee,amt,paid:!!(p&&p.paid),ss,ex,note:String((D.N||{})[s.id]||"").trim().slice(0,300)}}
-function pubExams(s){const L=[];exams.forEach(e=>{if(!e.live||!s.code)return;if(!exStudents(e).some(x=>x.id===s.id))return;const c=tsMs(e.closeAt);if(c<Date.now()-86400000*45)return;
-  L.push({id:e.id,t:e.title||"امتحان",o:tsMs(e.openAt),c,d:Number(e.dur)||0,q:(e.qs||[]).length,tot:e.total||0,pub:!!e.published})});return L.sort((a,b)=>a.o-b.o)}
+function pubExams(s,PINS){const L=[];exams.forEach(e=>{if(!e.live||!s.code)return;if(!exStudents(e).some(x=>x.id===s.id))return;const c=tsMs(e.closeAt);if(c<Date.now()-86400000*45)return;
+  L.push({id:e.id,k:((PINS||{})[e.id]||{})[s.id]||"",t:e.title||"امتحان",o:tsMs(e.openAt),c,d:Number(e.dur)||0,q:(e.qs||[]).length,tot:e.total||0,pub:!!e.published})});return L.sort((a,b)=>a.o-b.o)}
 let pubStat=(()=>{try{return JSON.parse(lsGet("pubStat")||"null")}catch(e){return null}})();
 async function syncPub(full){if(ROLE!=="owner"||!db||pubBusy||!students.size)return null;pubBusy=true;let wrote=0;
   try{if(!pubCache){pubCache=new Map();const sn=await db.collection("pub").get();sn.docs.forEach(d=>pubCache.set(d.id,d.data()))}
-    const ms=full?monthRange():[month],data={};for(const m of ms)data[m]=await monthData(m);
+    const ms=full?monthRange():[month],data={},PINS=await examPins();for(const m of ms)data[m]=await monthData(m);
     const ops=[];
     for(const s of students.values()){if(!s.code)continue;const old=pubCache.get(s.id)||{},g=groups.get(s.groupId),months={...(old.months||{})};
       ms.forEach(m=>{const x=pubMonth(s,m,data[m]);if(x)months[m]=x;else delete months[m]});
-      const doc={name:s.name,code:s.code,left:s.leftMonth||"",g:g?{id:g.id,n:g.name,d:g.days||[],t:g.time||"",y:yearOfG(g)}:null,months,exams:pubExams(s),tch:{n:APP.teacher||THEME.teacher,p:APP.phone||THEME.phone,s:APP.subject||THEME.subject}};
+      const doc={name:s.name,code:s.code,left:s.leftMonth||"",g:g?{id:g.id,n:g.name,d:g.days||[],t:g.time||"",y:yearOfG(g)}:null,months,exams:pubExams(s,PINS),tch:{n:APP.teacher||THEME.teacher,p:APP.phone||THEME.phone,s:APP.subject||THEME.subject}};
       const o2={...old};delete o2.at;if(stab(doc)!==stab(o2)){const d2={...doc,at:Date.now()};pubCache.set(s.id,d2);ops.push(["set","pub/"+s.id,d2])}}
     pubCache.forEach((v,id)=>{if(!students.has(id)){ops.push(["del","pub/"+id]);pubCache.delete(id)}});
     for(let i=0;i<ops.length;i+=400){const b=fs.batch();ops.slice(i,i+400).forEach(([t,p,d])=>t==="set"?b.set(db.doc(p),d):b.delete(db.doc(p)));await b.commit();wrote+=Math.min(400,ops.length-i)}
@@ -3198,14 +3272,14 @@ async function joinBoot(){
   try{await loadFirebase(false)}catch(e){$("#jMsg").textContent="مفيش نت. افتح اللينك تاني لما النت يرجع.";return}
   let X={};try{const a=await fs.doc(ACC.base+"/settings/app").get();if(a.exists){X=a.data()||{};$("#jTeacher").textContent=(X.teacher||THEME.teacher)+" · "+(X.subject||THEME.subject)}}catch(e){}
   let G=[];try{const sn=await fs.collection(ACC.base+"/groups").get();G=sn.docs.map(d=>({id:d.id,...d.data()})).filter(g=>!g.hidden)}catch(e){}
-  $("#jForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#jName").value.trim().replace(/\s+/g," "),phone=$("#jPhone").value.replace(/\D/g,""),pp=$("#jParent").value.replace(/\D/g,"");
+  $("#jForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("#jName").value.trim().replace(/\s+/g," "),phone=enD($("#jPhone").value).replace(/\D/g,""),pp=enD($("#jParent").value).replace(/\D/g,"");
     if(name.split(" ").length<2){$("#jMsg").textContent="اكتب اسمك الثنائي على الأقل";$("#jName").focus();return}
     if(phone.length<10){$("#jMsg").textContent="اكتب رقم موبايلك صح";$("#jPhone").focus();return}
     if(pp.length<10){$("#jMsg").textContent="اكتب رقم ولي الأمر صح";$("#jParent").focus();return}
     const b=$("#jGo");b.disabled=true;$("#jMsg").textContent="";
     const d={name:name.slice(0,58),phone:phone.slice(0,18),parentPhone:pp.slice(0,18),year:$("#jYear").value,at:firebase.firestore.FieldValue.serverTimestamp()};
-    try{await fs.collection(ACC.base+"/requests").add(d);$("#jForm").hidden=true;$("#jDone").hidden=false;$("#jDoneName").textContent=name.split(" ")[0];renderIntro(X,G.filter(g=>yearOfG(g)===d.year),d.year);$("#join").scrollTop=0}
-    catch(x){$("#jMsg").textContent="ماتبعتش. اتأكد من النت وجرّب تاني.";b.disabled=false}});
+    try{await fs.doc(ACC.base+"/requests/p"+phone.slice(-10)).set(d);$("#jForm").hidden=true;$("#jDone").hidden=false;$("#jDoneName").textContent=name.split(" ")[0];renderIntro(X,G.filter(g=>yearOfG(g)===d.year),d.year);$("#join").scrollTop=0}
+    catch(x){$("#jMsg").textContent=x&&x.code==="permission-denied"?"الرقم ده اتسجّل قبل كده ✓ مش محتاج تسجّل تاني، هنكلمك قريب.":"ماتبعتش. اتأكد من النت وجرّب تاني.";b.disabled=false}});
 }
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 boot();
@@ -3217,5 +3291,8 @@ boot();
 var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
 window.qrcode=qrcode})();
 </script>
+<script>/* iPhone shows :active only when the page listens to touches; Android gets a tiny buzz on every tap */
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("click",e=>{if(e.target.closest("button:not(:disabled),a.btn,summary"))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);</script>
 </body>
 </html>

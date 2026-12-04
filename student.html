@@ -189,6 +189,17 @@ html.noscroll,html.noscroll body{overflow:hidden}
 .vw-body{max-width:600px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px));display:grid;gap:12px}
 .vw-t{font-size:20px}.vw-sec{font-size:12px;font-weight:800;color:var(--acc2)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v8.3 buttons: easy to see + you feel the tap */
+button,a.btn,summary,[role=button]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:not(:disabled),a.btn,summary{transition:transform .12s ease,filter .12s ease,background-color .15s,box-shadow .15s,border-color .15s}
+button:not(:disabled):active,a.btn:active,summary:active{transform:scale(.96);filter:brightness(1.18)}
+button:disabled{cursor:not-allowed}
+.out{border:1.5px solid color-mix(in srgb,var(--acc) 55%,transparent);background:rgba(255,138,31,.10);color:var(--acc2);font-weight:700}
+.link{border:1.5px solid var(--edge2);border-radius:999px;background:rgba(255,255,255,.05);color:var(--acc2);text-decoration:none;font-weight:700;padding:8px 16px}
+.more{border-style:solid;border-width:1.5px;border-color:color-mix(in srgb,var(--acc) 55%,transparent);background:rgba(255,138,31,.10)}
+.vw-x,.lc-e,.btn.ghost{border-width:1.5px;border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
+.eye{opacity:1;background:rgba(255,255,255,.06);border:1px solid var(--edge2)}
+
 </style>
 </head>
 <body>
@@ -215,8 +226,9 @@ const dateTxt=ms=>{const d=new Date(ms);return DAYS[d.getDay()]+" "+ar(d.getDate
 const ROBOT='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="8" cy="34" r="7" fill="#ff8a1f"/><circle cx="56" cy="34" r="7" fill="#ff8a1f"/><rect x="7" y="7" width="50" height="50" rx="17" fill="#f4f6f8"/><rect x="7" y="40" width="50" height="17" rx="8" fill="#d7dde2"/><rect x="11.5" y="13" width="41" height="35" rx="12" fill="#ff8a1f"/><rect x="15" y="16.5" width="34" height="28" rx="9" fill="#0a161d"/><text x="32" y="35.5" text-anchor="middle" font-size="15" font-family="VT323,monospace" fill="#3ee6d2">MR/J</text></svg>';
 const LOGO=`<div class="logo">${ROBOT}<span class="word">MR-J</span></div>`;
 const lsGet=k=>{try{return localStorage.getItem("mrjp_"+k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem("mrjp_"+k,v)}catch(e){}};
-const phone10=p=>String(p||"").replace(/\D/g,"").slice(-10);
-const normCode=c=>String(c||"").replace(/\D/g,"").slice(-4).padStart(4,"0");
+function enD(s){return String(s||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))}/* Arabic keyboard digits → 0-9 */
+const phone10=p=>enD(p).replace(/\D/g,"").slice(-10);
+const normCode=c=>enD(c).replace(/\D/g,"").slice(-4).padStart(4,"0");
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
 /* own app instance → its own sign-in, separate from the teacher's app on the same phone */
 const app=firebase.initializeApp(FIREBASE_CONFIG,"student"),auth=app.auth(),fs=app.firestore();
@@ -324,7 +336,7 @@ async function mfaView(u,msg){mode="mfa";const t=await triesNow(u.uid),left=lock
     </div><p class="foot">الكود ده بيحمي حسابك: لو حد عرف الباسورد بتاعك، مش هيقدر يدخل من غير كود جديد من Mr J.</p></div>`);
   $("#mOut").onclick=()=>{started=false;auth.signOut();actStep=0;loginView()};
   if(left)return;wirePin("mCode");setTimeout(()=>{const i=$("#mCode");if(i)i.focus()},300);
-  $("#fM").onsubmit=async e=>{e.preventDefault();const g=$("#mCode").value.replace(/\D/g,"");if(g.length!==6){err("الكود ٦ أرقام");return}busy("#bM",1);
+  $("#fM").onsubmit=async e=>{e.preventDefault();const g=enD($("#mCode").value).replace(/\D/g,"");if(g.length!==6){err("الكود ٦ أرقام");return}busy("#bM",1);
     const now=await triesNow(u.uid);if(lockLeft(now)){mfaView(u);return}
     if(now.last&&g===now.last){busy("#bM",0);err("الكود ده اتستخدم قبل كده، ومابقاش بيشتغل. اطلب كود جديد من Mr J");return}
     let n=now.n;if(n>=CFG.max)n=0;
@@ -414,12 +426,14 @@ function lessonsHTML(its){if(PLerr)return`<div class="card empty">الدروس �
   return h}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){tab=b.dataset.go;lsSet("tab2",tab);draw();scrollTo(0,0)}});
 let sub=lsGet("sub")||"reps";
+/* the exam key is in the student's own page; it rides in the #hash so it never reaches a server log */
+const exLink=(e,P)=>"exam.html?e="+encodeURIComponent(e.id)+"&c="+encodeURIComponent(P.code)+(e.k?"#"+encodeURIComponent(e.k):"");
 function nextExamHTML(P){const now=Date.now(),L=(P.exams||[]).filter(e=>e.c>now).sort((a,b)=>a.o-b.o),e=L[0];if(!e)return`<div id="nxBox" hidden></div>`;
   const open=now>=e.o,left=open?e.c-now:e.o-now,mins=Math.floor(left/60000),cd=!open&&mins<1440?pad(Math.floor(mins/60))+":"+pad(mins%60):"";
-  const url="exam.html?e="+encodeURIComponent(e.id)+"&c="+encodeURIComponent(P.code);
+  const url=exLink(e,P);
   return `<div class="card nx fade" id="nxBox"><span class="live${open?" now":""}"><i></i>${open?"الامتحان مفتوح دلوقتي":"امتحانك الجاي"}</span>
     <div class="nx-r"><div class="nx-t"><b>${esc(e.t)}</b><small>${open?"بيقفل "+esc(dateTxt(e.c)):"بيفتح "+esc(dateTxt(e.o))} · ⏱ ${ar(e.d)} دقيقة${e.q?" · "+ar(e.q)+" سؤال":""}</small></div>${cd?`<div class="cd">${cd}<small>ساعة : دقيقة</small></div>`:""}</div>
-    ${open?`<a class="btn" href="${url}">ادخل الامتحان</a><p class="hint">هتحتاج «كود الامتحان» اللي اتبعتلك على واتساب.</p>`:`<p class="hint">يوم الامتحان افتح المنصة وهتلاقي زرار الدخول هنا. هتحتاج «كود الامتحان» اللي هيتبعتلك على واتساب.</p>`}
+    ${open?`<a class="btn" href="${url}">ادخل الامتحان</a><p class="hint">${e.k?"دوس وابدأ على طول. خلّيك في صفحة الامتحان لحد ما تسلّم.":"لو طلب منك كود امتحان، كلّم المستر."}</p>`:`<p class="hint">يوم الامتحان افتح المنصة وهتلاقي زرار «ادخل الامتحان» هنا، وتبدأ على طول.</p>`}
     ${L.length>1?`<p class="hint">وبعده: ${L.slice(1,3).map(x=>esc(x.t)+" ("+esc(dateTxt(x.o))+")").join(" · ")}</p>`:""}</div>`}
 function tabHTML(P,ms){
   if(tab==="grades"){const rows=[];ms.forEach(m=>(P.months[m].ex||[]).forEach(e=>rows.push({m,...e})));
@@ -427,7 +441,7 @@ function tabHTML(P,ms){
     if(!rows.length&&!done.length)return`<div class="card empty">لسه مفيش درجات. أول ما Mr J يسجّل درجة امتحان هتلاقيها هنا.</div>`;
     return rows.map(e=>{const p=Math.round(e.sc/e.of*100),c=p>=85?"ok":p>=60?"warn":"bad";return `<div class="card ex"><div class="ex-h"><div><b>${esc(e.n)}</b><br><small>${esc(mName(e.m))}</small></div><span class="sc ${c}">${ar(e.sc)}<small>/${ar(e.of)}</small></span></div>
       <span class="bar"><i style="width:${p}%;background:var(--${c==="ok"?"ok":c==="warn"?"acc2":"bad"})"></i></span>${e.cnt>1?`<span class="rk">${e.rk===1?"🥇 الأول":"ترتيبك "+ar(e.rk)} من ${ar(e.cnt)}${e.top&&e.rk!==1?" · أعلى درجة "+ar(e.top):""}</span>`:""}</div>`}).join("")
-      +(done.length?`<div class="sec">امتحانات أونلاين اتصححت</div>`+done.map(e=>`<a class="card ex" style="text-decoration:none;color:inherit" href="exam.html?e=${encodeURIComponent(e.id)}&c=${encodeURIComponent(P.code)}"><div class="ex-h"><b>${esc(e.t)}</b><small style="margin-inline-start:auto">شوف ورقتك ‹</small></div></a>`).join(""):"")}
+      +(done.length?`<div class="sec">امتحانات أونلاين اتصححت</div>`+done.map(e=>`<a class="card ex" style="text-decoration:none;color:inherit" href="${exLink(e,P)}"><div class="ex-h"><b>${esc(e.t)}</b><small style="margin-inline-start:auto">📝 نموذج إجابتك ‹</small></div></a>`).join(""):"")}
   /* شهوري: one card per month — attendance, grades, payment, the days, and the teacher's note */
   if(!ms.length)return`<div class="card empty">لسه مفيش شهور متسجلة.</div>`;
   return ms.map(m=>{const M=P.months[m],n=M.ss.length,pp=M.ss.filter(x=>x.k==="p").length,ap=n?Math.round(pp/n*100):null,gp=M.ex.length?Math.round(M.ex.reduce((a,e)=>a+e.sc,0)/M.ex.reduce((a,e)=>a+e.of,0)*100):null,rem=Math.max(M.fee-M.amt,0),paid=M.paid||(!rem&&M.fee);
@@ -439,5 +453,8 @@ function tabHTML(P,ms){
 
 try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>
+<script>/* iPhone shows :active only when the page listens to touches; Android gets a tiny buzz on every tap */
+document.addEventListener("touchstart",()=>{},{passive:true});
+document.addEventListener("click",e=>{if(e.target.closest("button:not(:disabled),a.btn,summary"))try{navigator.vibrate&&navigator.vibrate(8)}catch(x){}},true);</script>
 </body>
 </html>
