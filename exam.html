@@ -269,7 +269,7 @@ function startScreen(){
     <button class="btn" id="sGo">ابدأ الامتحان</button><p class="msg" id="sMsg"></p></div>`+foot());
   $("#sGo").onclick=async()=>{const b=$("#sGo");b.disabled=true;$("#sMsg").textContent="";goFull();
     try{const t0=Date.now();
-      await D("subs/"+AID).set({eid:EID,sid:ACC.sid,name:ACC.name,startedAt:firebase.firestore.FieldValue.serverTimestamp(),lastSeen:firebase.firestore.FieldValue.serverTimestamp(),answers:{},leaves:[],submitted:false,dev:(navigator.userAgent||"").slice(0,120)});
+      lsSet("away_"+AID,"");await D("subs/"+AID).set({eid:EID,sid:ACC.sid,name:ACC.name,startedAt:firebase.firestore.FieldValue.serverTimestamp(),lastSeen:firebase.firestore.FieldValue.serverTimestamp(),answers:{},leaves:[],submitted:false,dev:(navigator.userAgent||"").slice(0,120)});
       const t1=Date.now();const d=await D("subs/"+AID).get({source:"server"});SUB=d.data();offset=ms(SUB.startedAt)-(t0+t1)/2;answers={};leaves=[];setDeadline();startExam()}
     catch(x){/* maybe it already exists (double tap / another phone) */
       try{const d=await D("subs/"+AID).get({source:"server"});if(d.exists){afterLogin();return}}catch(y){}

@@ -708,6 +708,7 @@ nav.tabbar.dock button{font-size:10.5px;white-space:nowrap}
 .exsec-let button{font-size:13px}
 .exsec .ex-add{grid-template-columns:1fr 1fr auto}.exsec .ex-add select{grid-column:1/-1}
 .ex-snew{justify-self:stretch;border-style:dashed!important}
+.g-reset{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.g-reset .btn{justify-self:start}.g-reset .btn.confirm{background:var(--bad)!important;color:#fff;border-color:var(--bad)!important}
 .gq-sec{font-weight:800;color:var(--accent);margin:6px 2px -2px;font-size:15px}
 .ex-add label{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:700}
 .ex-add .btn{justify-self:stretch;padding:9px 14px}
@@ -1198,7 +1199,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v8.6</p>
+    <p class="ver">MR-J · v8.7</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -2697,7 +2698,16 @@ function drawGrader(){const e=exams.get(exSel),s=exSubs.get(exGr.aid);if(!e||!s)
     ${e.ansPages?`<button class="btn soft sm" type="button" data-x="ans">${exAnsImgs&&exAnsImgs.show?"اخفي الإجابات النموذجية":"📖 الإجابات النموذجية"}</button>${exAnsImgs&&exAnsImgs.show?`<div class="gq-ans-pages">${exAnsImgs.list.map(d=>d?`<img src="${d}" alt="" data-x="zoomimg">`:`<span class="vload"><i></i><i></i><i></i></span>`).join("")}</div>`:""}`:""}
     <div class="gqs">${rows}</div>
     <label class="af">ملاحظة (اختياري)<input data-gn value="${esc(exGr.note)}" placeholder="مثلاً: ممتاز في الكود"></label>
-    <div class="g-foot"><b class="ex-sc big" id="gTot">${fmt(tot)}<small>/${fmt(e.total)}</small></b><button class="btn" type="button" data-x="gsave">حفظ${pos>=0&&pos<ids.length-1?" واللي بعده ‹":""}</button></div>`}
+    <div class="g-foot"><b class="ex-sc big" id="gTot">${fmt(tot)}<small>/${fmt(e.total)}</small></b><button class="btn" type="button" data-x="gsave">حفظ${pos>=0&&pos<ids.length-1?" واللي بعده ‹":""}</button></div>
+    <div class="g-reset"><button class="btn soft sm${exGr.rs?" confirm":""}" type="button" data-x="greset">${exGr.rs?"متأكد؟ إجاباته ومرات خروجه هيتمسحوا":"🔄 افتحله الامتحان من جديد"}</button><small class="hint">يبدأ من الأول: الوقت كامل، ومرات الخروج صفر، وإجاباته القديمة بتتمسح.</small></div>`}
+/* let a student take the exam again from zero: his attempt, photos and mark are deleted, so the portal button starts a fresh one */
+async function exReset(){const e=exams.get(exSel),aid=exGr&&exGr.aid;if(!e||!aid)return;
+  if(tsMs(e.closeAt)<=Date.now()+5*60000){toast("الامتحان قافل أو هيقفل كمان شوية. مدّ ميعاد النهاية من «تعديل» الأول.");return}
+  if(!exGr.rs){exGr.rs=1;drawGrader();setTimeout(()=>{if(exGr&&exGr.aid===aid&&exGr.rs){exGr.rs=0;drawGrader()}},4000);return}
+  const s=exSubs.get(aid);try{const sn=await db.collection("subPhotos").where("acc","==",aid).get();await Promise.all(sn.docs.map(d=>d.ref.delete()));
+    await db.doc("examGrades/"+aid).delete();await db.doc("subs/"+aid).delete();exSubs.delete(aid);exGrades.delete(aid);delete exPhotoCache[aid];
+    $("#exModal").hidden=true;exGr=null;renderExams(true);toast(`${s?s.name.split(" ")[0]:"الطالب"} يقدر يدخل الامتحان تاني من المنصة ✓`)}
+  catch(x){toast("ماتمسحش، اتأكد من النت وجرّب تاني")}}
 function exOrder(){const e=exams.get(exSel);if(!e)return[];const pins=(exKey&&exKey.pins)||{};return exStudents(e).map(s=>e.id+"_"+s.code+"_"+pins[s.id]).filter(a=>{const x=exSubs.get(a);return x&&subState(x,e)!=="on"})}
 async function exSaveGrade(){const e=exams.get(exSel),s=exSubs.get(exGr.aid);if(!e||!s)return;const marks={};(e.qs||[]).forEach((q,i)=>{const v=exGr.marks[i];marks[i]=Math.max(0,Math.min(Number(q.m)||0,Number(v)||0))});
   const total=Math.round(Object.values(marks).reduce((a,b)=>a+b,0)*10)/10;
@@ -2764,7 +2774,7 @@ $("#examsView").addEventListener("input",ev=>{if(!exEd)return;const t=ev.target,
   const row=t.closest(".exq");if(row&&t.dataset.qf){const q=E.qs[+row.dataset.i];if(t.dataset.qf==="o"){q.o=+t.value;Object.keys(E.key).forEach(j=>{if(+j===+row.dataset.i&&E.key[j]>=q.o)delete E.key[j]});renderExams(true)}else if(t.dataset.qf==="m")q.m=Number(t.value);else q.l=t.value}});
 $("#examsView").addEventListener("change",ev=>{if(!exEd)return;const t=ev.target;if(t.dataset.a==="t"){const ad=exAddOf(exEd,t.closest(".exsec").dataset.s);ad.t=t.value;ad.m=t.value==="text"?2:t.value==="photo"?5:1;ad.n=t.value==="mcq"||t.value==="tf"?5:1;renderExams(true)}});
 $("#exModal").addEventListener("click",ev=>{const b=ev.target.closest("[data-x]");if(ev.target.id==="exModal"||(b&&b.dataset.x==="gclose")){$("#exModal").hidden=true;exGr=null;return}if(!b)return;
-  if(b.dataset.x==="gsave")exSaveGrade();else if(b.dataset.x==="ans")exLoadAns();else if(b.dataset.x==="zoomimg")b.classList.toggle("zoomed")});
+  if(b.dataset.x==="gsave")exSaveGrade();else if(b.dataset.x==="greset")exReset();else if(b.dataset.x==="ans")exLoadAns();else if(b.dataset.x==="zoomimg")b.classList.toggle("zoomed")});
 $("#exModal").addEventListener("input",ev=>{if(!exGr)return;const t=ev.target;if(t.dataset.gm!=null){exGr.marks[t.dataset.gm]=t.value===""?null:Number(t.value);const e=exams.get(exSel);const tot=(e.qs||[]).reduce((a,q,i)=>a+(Number(exGr.marks[i])||0),0);$("#gTot").innerHTML=`${fmt(tot)}<small>/${fmt(e.total)}</small>`}else if(t.dataset.gn!=null)exGr.note=t.value});
 
 /* ================= CLOUD: Firebase connection, sign-in, assistant, sign-up link =================
