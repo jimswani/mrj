@@ -1199,7 +1199,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v8.7</p>
+    <p class="ver">MR-J · v8.8</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1300,7 +1300,7 @@ function secHead(gid,L,done,doneLbl){const g=groups.get(gid),n=L.length;
   return `<div class="lsec" data-id="h:${esc(gid)}"><span class="ls-t"><b>${g?esc(g.name):"من غير مجموعة"}</b><small>${g&&multiYear()?YSHORT[yearOfG(g)]+" · ":""}${g&&schedTxt(g)?esc(schedTxt(g))+" · ":""}${fmt(n)} طالب</small></span>${done!=null?`<span class="ls-c${done>=n?" ok":""}">${done>=n?"✓ ":""}${fmt(done)}/${fmt(n)} ${doneLbl}</span>`:""}</div>`}
 const splitGroups=()=>groups.size>1||[...students.values()].some(s=>grpOf(s)==="none")&&groups.size>0;
 let editYear="2";
-const grpLabel=()=>grp==="all"?"":grp==="none"?"من غير مجموعة":(groups.get(grp)||{}).name||"";
+const grpLabel=()=>grp==="all"?"":grp==="none"?"من غير مجموعة":isYearF(grp)?YEARS[grp[1]]||"":(groups.get(grp)||{}).name||"";
 function inMonth(){const end=monthEnd(month);return[...students.values()].filter(s=>(!s.createdAt||s.createdAt<end)&&!(s.leftMonth&&month>=s.leftMonth))}
 const WEEK=[6,0,1,2,3,4,5],DSHORT={0:"حد",1:"اتنين",2:"تلات",3:"أربع",4:"خميس",5:"جمعة",6:"سبت"};
 const daysTxt=ds=>(ds||[]).slice().sort((a,b)=>WEEK.indexOf(a)-WEEK.indexOf(b)).map(d=>DSHORT[d]).join(" و");
@@ -1840,7 +1840,7 @@ function renderRep(){
   setH($("#repView"),h);
 }
 $("#repView").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r;
-  if(a==="img")$("#backupBtn").click();
+  if(a==="img"){grp=repF;$("#backupBtn").click()}/* the image follows the year/group chosen on the reports page */
   else if(a==="due"){payF="due";grp=repF;setView("pay");document.querySelectorAll("#payFilter button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="due"))}
   else if(a==="grades"){grp=repF;setView("grades")}
   else if(a==="stu")openSheet(b.dataset.id);
