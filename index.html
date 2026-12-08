@@ -1199,7 +1199,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v8.8</p>
+    <p class="ver">MR-J · v8.9</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1733,7 +1733,7 @@ $("#homeView").addEventListener("click",e=>{const b=e.target.closest("[data-h]")
   else if(a==="sec"){setView("set");setTimeout(()=>{const d=$("#secBox")&&$("#secBox").closest("details");if(d){d.open=true;d.scrollIntoView({block:"center"})}},80)}
   else if(a==="portal"){setView("set");setTimeout(()=>{const d=$("#ptStat")&&$("#ptStat").closest("details");if(d){d.open=true;d.scrollIntoView({block:"center"})}},80)}
   else if(a==="add")openAdd();
-  else if(a==="img")$("#backupBtn").click();
+  else if(a==="img")imgFor("all");
   else if(a==="stu")openSheet(b.dataset.id);
 });
 /* ---------- end of month: remind to send the parents' reports ----------
@@ -1840,7 +1840,7 @@ function renderRep(){
   setH($("#repView"),h);
 }
 $("#repView").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r;
-  if(a==="img"){grp=repF;$("#backupBtn").click()}/* the image follows the year/group chosen on the reports page */
+  if(a==="img")imgFor(repF);
   else if(a==="due"){payF="due";grp=repF;setView("pay");document.querySelectorAll("#payFilter button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.f==="due"))}
   else if(a==="grades"){grp=repF;setView("grades")}
   else if(a==="stu")openSheet(b.dataset.id);
@@ -2098,6 +2098,8 @@ async function makeMonthImage(){
   ctx.fillStyle=C.muted;ctx.font="500 22px Almarai";ctx.fillText("اتعملت يوم "+dayLabel(todayStr()),W/2,H-26);
   return new Promise(r=>cv.toBlob(b=>r(b),"image/png"));
 }
+/* the month image for a chosen scope (reports: its year/group chip; home: everyone) without changing the pay/attendance filter */
+async function imgFor(scope){const g0=grp;grp=scope;try{await $("#backupBtn").onclick()}finally{grp=g0}}
 $("#backupBtn").onclick=async()=>{repKind=null;
   if(!db){toast("استنى لحد ما البيانات تحمّل");return}
   if(!baseList().length){toast("مفيش طلبة الشهر ده");return}
@@ -2641,7 +2643,7 @@ function exPick(k){const inp=$("#exFileIn");inp.value="";inp.onchange=async()=>{
   catch(e){const p=$("#exProg");if(p)p.textContent="";toast("ماقدرتش أفتح الملف، اتأكد إنه PDF أو صور")}};inp.click()}
 async function exWritePages(col,id,P,oldN){for(let i=0;i<P.length;i++){const p=$("#exProg");if(p)p.textContent=`بيرفع صفحة ${fmt(i+1)} من ${fmt(P.length)}…`;await db.doc(col+"/"+id+"_"+i).set({eid:id,i,data:P[i]})}
   for(let i=P.length;i<(oldN||0);i++)try{await db.doc(col+"/"+id+"_"+i).delete()}catch(e){}}
-const exPin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(100000+a[0]%900000)};
+const exPin=()=>{const a=new Uint32Array(12);crypto.getRandomValues(a);return Array.from(a,x=>x%10).join("").replace(/^0/,"1")};/* 12 digits: the portal carries it, nobody types it, and it can't be guessed */
 async function exMakePins(e){/* every student in the exam groups gets his own 6-digit exam code */
   await fixCodes();const k=(await db.doc("examKeys/"+e.id).get()).data()||{},pins={...(k.pins||{})},S=exStudents(e).filter(s=>s.code);let n=0;
   for(const s of S){if(pins[s.id])continue;const p=exPin();await db.doc("examAccess/"+e.id+"_"+s.code+"_"+p).set({eid:e.id,sid:s.id,name:s.name,code:s.code});pins[s.id]=p;n++}
@@ -2684,7 +2686,7 @@ async function exDelete(e){toast("بيمسح الامتحان…");
 function exAutoMarks(e,sub,key){const M={};(e.qs||[]).forEach((q,i)=>{const a=(sub.answers||{})[i];if(exAuto(q))M[i]=a!=null&&key[i]!=null&&Number(a)===Number(key[i])?Number(q.m)||0:0});return M}
 async function exGrade(aid){const e=exams.get(exSel),s=exSubs.get(aid);if(!e||!s)return;const key=(exKey&&exKey.key)||{},g=exGrades.get(aid);
   exGr={aid,marks:{...exAutoMarks(e,s,key),...((g&&g.marks)||{})},note:(g&&g.note)||""};drawGrader();$("#exModal").hidden=false;$("#exSheet").scrollTop=0;
-  if(!exPhotoCache[aid]&&(e.qs||[]).some(q=>q.t==="photo")){try{const sn=await db.collection("subPhotos").where("acc","==",aid).get();const P={};sn.docs.forEach(d=>{const x=d.data();P[x.q+"_"+x.n]=x.data});exPhotoCache[aid]=P}catch(x){exPhotoCache[aid]={}}if(exGr&&exGr.aid===aid)drawGrader()}}
+  if(!exPhotoCache[aid]&&(e.qs||[]).some(q=>q.t==="photo")){try{const sn=await db.collection("subPhotos").where("acc","==",aid).get();const P={};sn.docs.forEach(d=>{const x=d.data();if(typeof x.data==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(x.data))P[x.q+"_"+x.n]=x.data});/* students write these: only a real image may reach <img src> */exPhotoCache[aid]=P}catch(x){exPhotoCache[aid]={}}if(exGr&&exGr.aid===aid)drawGrader()}}
 function drawGrader(){const e=exams.get(exSel),s=exSubs.get(exGr.aid);if(!e||!s)return;const key=(exKey&&exKey.key)||{},A=s.answers||{},P=exPhotoCache[exGr.aid];
   const tot=(e.qs||[]).reduce((a,q,i)=>a+(Number(exGr.marks[i])||0),0),st=tsMs(s.startedAt),en=s.submitted?tsMs(s.submittedAt):Math.min(st+e.dur*60000,tsMs(e.closeAt)),mins=Math.round((en-st)/60000);
   const ansTxt=(q,a)=>q.t==="tf"?(a===0?"✓ صح":a===1?"✗ غلط":""):q.t==="mcq"?(a!=null?qLet(q,e)[a]:""):"";

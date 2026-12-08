@@ -192,7 +192,7 @@ async function boot(){
 }
 /* from the portal: the student's exam key comes in the #hash (or was saved on this phone the first time) */
 async function autoKey(){const code=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,"").slice(0,6),pin=decodeURIComponent(location.hash.slice(1)).replace(/\D/g,"");
-  const aid=code&&pin.length===6?EID+"_"+code.padStart(4,"0")+"_"+pin:(lsGet("exa_"+EID)||"");if(!aid)return false;
+  const aid=code&&pin.length>=6?EID+"_"+code.padStart(4,"0")+"_"+pin:(lsGet("exa_"+EID)||"");if(!aid)return false;
   try{const a=await D("examAccess/"+aid).get();if(!a.exists)return false;ACC=a.data();AID=aid;lsSet("exa_"+EID,aid);return true}
   catch(e){return e&&e.code==="unavailable"?"net":false}}
 function infoPills(){return `<div class="meta"><span class="pill">📅 <b>${esc(dayTxt(ms(EX.openAt)))}</b></span><span class="pill">🕒 من <b>${clock(ms(EX.openAt))}</b> لـ <b>${clock(ms(EX.closeAt))}</b></span><span class="pill">⏱ <b>${ar(EX.dur)}</b> دقيقة</span>${MAXL()?`<span class="pill">🔒 الخروج <b>${TX(MAXL())}</b> = تسليم</span>`:""}<span class="pill">📝 <b>${ar((EX.qs||[]).length)}</b> سؤال، <b>${ar(EX.total)}</b> درجة</span></div>`}
@@ -217,14 +217,14 @@ function loginScreen(msg){
     <details style="margin-top:12px"><summary class="hint" style="cursor:pointer">معاك كود امتحان من المستر؟</summary>
     <form id="lf" class="card" style="background:var(--bg);box-shadow:none;padding:14px;margin-top:8px" autocomplete="off">
       <label class="lbl">كود الطالب<input id="lCode" class="codein" inputmode="numeric" maxlength="6" placeholder="0000" value="${esc(saved.split("_")[0]||(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,"").slice(0,6))}"></label>
-      <label class="lbl">كود الامتحان<input id="lPin" class="codein" type="password" inputmode="numeric" maxlength="6" placeholder="••••••"></label>
+      <label class="lbl">كود الامتحان<input id="lPin" class="codein" type="password" inputmode="numeric" maxlength="12" placeholder="••••••"></label>
       <button class="btn" id="lGo">دخول</button>
       <p class="msg" id="lMsg"></p>
     </form></details>
   </div>${rulesHTML()}`+foot());
   $("#lf").addEventListener("submit",async e=>{e.preventDefault();
     const code=$("#lCode").value.replace(/\D/g,""),pin=$("#lPin").value.replace(/\D/g,"");
-    if(!code){$("#lCode").focus();return}if(pin.length<6){$("#lMsg").textContent="كود الامتحان ٦ أرقام";$("#lPin").focus();return}
+    if(!code){$("#lCode").focus();return}if(pin.length<6){$("#lMsg").textContent="كود الامتحان ناقص";$("#lPin").focus();return}
     const b=$("#lGo");b.disabled=true;$("#lMsg").textContent="";
     const aid=EID+"_"+code.padStart(4,"0")+"_"+pin;
     try{const a=await D("examAccess/"+aid).get();if(!a.exists){$("#lMsg").textContent="الكود غلط. اتأكد من كود الطالب وكود الامتحان.";b.disabled=false;return}

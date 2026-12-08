@@ -279,7 +279,7 @@ function drawLogin(){const B=$("#lBody"),sc=lsGet("code");
         :`<label>كودك${pinBox("iCode",sc||"")}</label>`}
       <label>الباسورد${pwBox("iPw","current-password")}</label>
       <button class="btn" id="bIn"><span>ادخل</span></button></form>`;
-    if(fixed){$("#editCode").onclick=()=>{editCode=true;drawLogin();$("#iCode").focus();$("#iCode").select()};setTimeout(()=>$("#iPw").focus(),350)}else wirePin("iCode");
+    if(fixed){$("#editCode").onclick=()=>{editCode=true;drawLogin();$("#iCode").focus();$("#iCode").select()};setTimeout(()=>{const x=$("#iPw");x&&x.focus()},350)}else wirePin("iCode");
     $("#fIn").onsubmit=async e=>{e.preventDefault();const raw=$("#iCode").value.trim(),code=normCode(raw),pw=$("#iPw").value;if(raw.length<1){err("اكتب كودك");return}if(!pw){err("اكتب الباسورد");$("#iPw").focus();return}
       const lk=pwLock(code);if(lk){err(lk);return}
       busy("#bIn",1);try{const g=await genOf(code);await auth.signInWithEmailAndPassword(emailOf(code,g),pw);lsSet("code",code);editCode=false;pwTries(code,0)}
@@ -294,7 +294,7 @@ function drawLogin(){const B=$("#lBody"),sc=lsGet("code");
   B.innerHTML=`<div class="okline"><span>✓</span>اتأكدنا منك. اختار باسورد ليك، ٦ حروف أو أرقام على الأقل.</div>
     <form id="fP"><div class="lockcode"><span class="lc-l">كودك</span><span class="lc-v" dir="ltr">${esc(actData.code)}</span></div>
     <label>الباسورد${pwBox("p1","new-password")}</label><label>اكتبه تاني${pwBox("p2","new-password")}</label><button class="btn" id="bP"><span>فعّل حسابي</span></button></form>`;
-  setTimeout(()=>$("#p1").focus(),300);
+  setTimeout(()=>{const x=$("#p1");x&&x.focus()},300);
   $("#fP").onsubmit=async e=>{e.preventDefault();const p1=$("#p1").value,p2=$("#p2").value;if(p1.length<6){err("الباسورد لازم ٦ حروف أو أرقام على الأقل");return}if(p1!==p2){err("الباسوردين مش زي بعض");return}
     busy("#bP",1);
     try{const g=await genOf(actData.code);let cred;
