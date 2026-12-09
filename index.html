@@ -1022,6 +1022,8 @@ button:disabled{cursor:not-allowed}
 .chip,.seg button,.pill,.opt{min-height:36px}
 .seg button[aria-pressed="true"]{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:var(--btn-ink);box-shadow:0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
 
+
+.grecaptcha-badge{visibility:hidden!important}.rc-note{display:block;margin-top:10px;font-size:11px;opacity:.6;text-align:center}.rc-note a{color:inherit}
 </style>
 </head>
 <body>
@@ -1067,7 +1069,7 @@ button:disabled{cursor:not-allowed}
       <label class="g-lbl"><span>السنة</span><select id="jYear"><option value="1">أولى ثانوي</option><option value="2" selected>تانية ثانوي</option></select></label>
       <button class="btn big" id="jGo" type="submit">ابعت</button>
       <p class="g-msg on" id="jMsg" role="alert"></p>
-    </form>
+    </form><small class="rc-note">الموقع ده محمي بـ reCAPTCHA، وبتنطبق عليه <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="https://policies.google.com/terms" target="_blank" rel="noopener">شروط</a> جوجل.</small>
     <div class="j-done-wrap" id="jDone" hidden>
       <div class="card j-done"><span class="j-ok">✓</span><b>تمام يا <span id="jDoneName"></span></b><p>طلبك وصل لـ Mr J، وهيتواصل معاك قريب على رقمك.</p></div>
       <div class="card j-intro" id="jIntro"></div>
@@ -1199,7 +1201,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v9.0</p>
+    <p class="ver">MR-J · v9.1</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -2793,10 +2795,10 @@ let fauth=null,fs=null,ROLE=null,ME=null,reqs=[],staffList=[],gDoor=lsGet("door"
 const JOIN_MODE=new URLSearchParams(location.search).has("join");
 const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 const joinUrl=()=>appUrl()+"?join";
-/* App Check (Google reCAPTCHA v3, invisible): proves requests come from these pages, not a bot. Empty key = off */
-const APPCHECK_KEY="";
+/* App Check (Google Fraud Defense / reCAPTCHA Enterprise, invisible): proves requests come from these pages, not a bot. Empty key = off */
+const APPCHECK_KEY="6Lf8l0IuAAAAAC-HkH5rLcxrmidwCLtQZ6c_BNFE";
 function acWire(){if(!APPCHECK_KEY||!window.firebase||firebase.__ac)return;firebase.__ac=1;const ini=firebase.initializeApp.bind(firebase);
-  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}return a}}
+  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APPCHECK_KEY),true)}catch(e){}return a}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function loadFirebase(withAuth){
   const B="https://www.gstatic.com/firebasejs/10.12.2/";

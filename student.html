@@ -200,6 +200,8 @@ button:disabled{cursor:not-allowed}
 .vw-x,.lc-e,.btn.ghost{border-width:1.5px;border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
 .eye{opacity:1;background:rgba(255,255,255,.06);border:1px solid var(--edge2)}
 
+
+.grecaptcha-badge{visibility:hidden!important}.rc-note{display:block;margin-top:10px;font-size:11px;opacity:.6;text-align:center}.rc-note a{color:inherit}
 </style>
 </head>
 <body>
@@ -210,10 +212,10 @@ button:disabled{cursor:not-allowed}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script>
-/* App Check (Google reCAPTCHA v3, invisible): proves requests come from these pages, not a bot. Empty key = off */
-const APPCHECK_KEY="";
+/* App Check (Google Fraud Defense / reCAPTCHA Enterprise, invisible): proves requests come from these pages, not a bot. Empty key = off */
+const APPCHECK_KEY="6Lf8l0IuAAAAAC-HkH5rLcxrmidwCLtQZ6c_BNFE";
 function acWire(){if(!APPCHECK_KEY||!window.firebase||firebase.__ac)return;firebase.__ac=1;const ini=firebase.initializeApp.bind(firebase);
-  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}return a}}
+  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APPCHECK_KEY),true)}catch(e){}return a}}
 acWire();
 /* To copy for another teacher: change FIREBASE_CONFIG and DOMAIN (must match index.html) */
 const FIREBASE_CONFIG={apiKey:"AIzaSyC_6SZm-yuApkiq5SBsGRgu5gJzkuJNZyE",authDomain:"mr-j-db42a.firebaseapp.com",projectId:"mr-j-db42a",storageBucket:"mr-j-db42a.firebasestorage.app",messagingSenderId:"82946343696",appId:"1:82946343696:web:c4c828357e43ea58cb5b95"};
@@ -275,7 +277,7 @@ function loginView(msg){mode="login";const sc=lsGet("code"),nm=lsGet("name");
       <p class="msg" id="lMsg" role="alert">${esc(msg||"")}</p>
     </div>
     <div class="lg-feat fade"><span>🎬 دروس وفيديوهات</span><span>🔴 لايف</span><span>📝 امتحاناتك</span><span>📊 درجاتك وترتيبك</span><span>🗓️ حضورك</span></div>
-    <p class="foot">نسيت الباسورد؟ كلّم Mr J يمسحه وتفعّل حسابك من جديد.</p></div>`);
+    <p class="foot">نسيت الباسورد؟ كلّم Mr J يمسحه وتفعّل حسابك من جديد.</p><small class="rc-note">الموقع ده محمي بـ reCAPTCHA، وبتنطبق عليه <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="https://policies.google.com/terms" target="_blank" rel="noopener">شروط</a> جوجل.</small></div>`);
   $("#lTab").onclick=e=>{const b=e.target.closest("button");if(!b)return;actStep=b.dataset.t==="in"?0:1;actData=null;loginView()};
   drawLogin()}
 function drawLogin(){const B=$("#lBody"),sc=lsGet("code");

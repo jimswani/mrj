@@ -143,6 +143,8 @@ button:disabled{cursor:not-allowed}
 .opt:not([aria-pressed=true]):active{background:var(--vio-s)}
 .tabs button:not([aria-pressed=true]){color:var(--ink);opacity:.75}
 
+
+.grecaptcha-badge{visibility:hidden!important}.rc-note{display:block;margin-top:10px;font-size:11px;opacity:.6;text-align:center}.rc-note a{color:inherit}
 </style>
 </head>
 <body>
@@ -156,10 +158,10 @@ button:disabled{cursor:not-allowed}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script>
-/* App Check (Google reCAPTCHA v3, invisible): proves requests come from these pages, not a bot. Empty key = off */
-const APPCHECK_KEY="";
+/* App Check (Google Fraud Defense / reCAPTCHA Enterprise, invisible): proves requests come from these pages, not a bot. Empty key = off */
+const APPCHECK_KEY="6Lf8l0IuAAAAAC-HkH5rLcxrmidwCLtQZ6c_BNFE";
 function acWire(){if(!APPCHECK_KEY||!window.firebase||firebase.__ac)return;firebase.__ac=1;const ini=firebase.initializeApp.bind(firebase);
-  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}return a}}
+  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(APPCHECK_KEY),true)}catch(e){}return a}}
 acWire();
 /* same Firebase project as the Mr J app; students never sign in — the student code + the exam code ARE the key */
 const FIREBASE_CONFIG={apiKey:"AIzaSyC_6SZm-yuApkiq5SBsGRgu5gJzkuJNZyE",authDomain:"mr-j-db42a.firebaseapp.com",projectId:"mr-j-db42a",storageBucket:"mr-j-db42a.firebasestorage.app",messagingSenderId:"82946343696",appId:"1:82946343696:web:c4c828357e43ea58cb5b95"};
@@ -176,7 +178,7 @@ function clock(t){const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const 
 const dayTxt=t=>{const d=new Date(t);return DAYS[d.getDay()]+" "+ar(d.getDate())+"/"+ar(d.getMonth()+1)};
 function toast(t,warn){const el=$("#toast");el.textContent=t;el.className="toast"+(warn?" warn":"");el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3200)}
 const head=()=>`<div class="hd"><div class="logo" dir="ltr"><span>&lt;<i>J</i>/&gt;</span></div><div><b>${esc(TEACHER)}</b><small>امتحان أونلاين · MR-J</small></div></div>`;
-const foot=()=>`<div class="foot">${esc(TEACHER)} · <a href="tel:${PHONE}">${PHONE}</a></div>`;
+const foot=()=>`<div class="foot">${esc(TEACHER)} · <a href="tel:${PHONE}">${PHONE}</a><small class="rc-note">الموقع ده محمي بـ reCAPTCHA، وبتنطبق عليه <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة الخصوصية</a> و<a href="https://policies.google.com/terms" target="_blank" rel="noopener">شروط</a> جوجل.</small></div>`;
 function show(h){const a=$("#app");a.className="wrap";a.innerHTML=h;window.scrollTo(0,0)}
 
 firebase.initializeApp(FIREBASE_CONFIG);
