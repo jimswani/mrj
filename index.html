@@ -1199,7 +1199,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v8.9</p>
+    <p class="ver">MR-J · v9.0</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -1741,8 +1741,10 @@ $("#homeView").addEventListener("click",e=>{const b=e.target.closest("[data-h]")
 let repRem={m:null,sent:null};
 function repTarget(){const d=new Date(),dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),day=d.getDate(),ck=curKey();return day>=dim-1?ck:day<=5?shiftMonth(ck,-1):null}
 function repReminderHTML(){if(ROLE!=="owner")return"";const m=repTarget();if(!m)return"";
-  let sent;if(m===month)sent=sentMap;else{if(repRem.m!==m||Date.now()-(repRem.at||0)>20000){const keep=repRem.m===m?repRem.sent:null;repRem={m,sent:keep,at:Date.now()};db.doc("sent/"+m).get().then(d=>{const nw=(d.exists&&d.data())||{},ch=JSON.stringify(nw)!==JSON.stringify(repRem.sent);repRem={m,sent:nw,at:Date.now()};if(ch&&view==="home")renderHome()}).catch(()=>{})}sent=repRem.sent;if(!sent)return""}
-  const end=monthEnd(m),L=[...students.values()].filter(s=>(!s.createdAt||s.createdAt<end)&&!(s.leftMonth&&m>=s.leftMonth));if(!L.length)return"";
+  let sent,A;if(m===month){sent=sentMap;A=[...att.values()]}else{if(repRem.m!==m||Date.now()-(repRem.at||0)>20000){const keep=repRem.m===m?repRem:{};repRem={m,sent:keep.sent||null,A:keep.A||null,at:Date.now()};Promise.all([db.doc("sent/"+m).get(),db.collection("attendance").where("month","==",m).get()]).then(([d,as])=>{const nw=(d.exists&&d.data())||{},nA=as.docs.map(x=>x.data()),ch=JSON.stringify(nw)!==JSON.stringify(repRem.sent)||!repRem.A||nA.length!==repRem.A.length;repRem={m,sent:nw,A:nA,at:Date.now()};if(ch&&view==="home")renderHome()}).catch(()=>{})}sent=repRem.sent;A=repRem.A||[];if(!sent)return""}
+  /* students who didn't come to a single session that month don't need a report (only when attendance is taken that month) */
+  const pres=new Set();A.forEach(a=>Object.entries(a.marks||{}).forEach(([id,k])=>{if(k==="p")pres.add(id)}));
+  const end=monthEnd(m),L=[...students.values()].filter(s=>(!s.createdAt||s.createdAt<end)&&!(s.leftMonth&&m>=s.leftMonth)&&(!pres.size||pres.has(s.id)||sent[s.id]));if(!L.length)return"";
   const n=L.filter(s=>sent[s.id]).length;if(n>=L.length)return"";
   const early=m!==curKey();
   return `<button class="hc-card rem" type="button" data-h="reprem" data-m="${esc(m)}"><span class="rem-i">📝</span><span class="rem-t"><b>${early?"لسه ماخلصتش تقارير "+esc(shortMonth(m)):"آخر الشهر: ابعت تقارير "+esc(shortMonth(m))}</b><small>${n?`اتبعت ${fmt(n)} من ${fmt(L.length)} · باقي ${fmt(L.length-n)}`:`ابعت تقرير كل طالب لولي أمره (${fmt(L.length)} طالب)`}</small><span class="bar"><i style="width:${Math.round(n/L.length*100)}%"></i></span></span><span class="rem-go">ابعت ‹</span></button>`}
@@ -2726,7 +2728,7 @@ async function exPublish(){const e=exams.get(exSel);if(!e)return;const S=exStude
   const scores={};exGrades.forEach(g=>{if(g.sid)scores[g.sid]=g.total});
   const m=e.month||curKey(),cur=grades.get(m),list=examsOf(cur).map(x=>({...x})),id="on-"+e.id,ex={id,name:e.title,outOf:e.total,scores},at=list.findIndex(x=>x.id===id);
   if(at>=0)list[at]=ex;else list.push(ex);
-  try{saveDoc({month:m,exams:list});await db.doc("exams/"+e.id).update({published:true});toast("✓ الدرجات اتسجلت في درجات "+shortMonth(m))}catch(x){toast("ماتسجلتش، جرّب تاني")}}
+  try{saveDoc({month:m,exams:list});await db.doc("exams/"+e.id).update({published:true});try{const k=await db.doc("examKeys/"+e.id).get();await db.doc("examAns/"+e.id).set({key:(k.exists&&k.data().key)||{}})}catch(y){}/* the right answers, for the students' review after the exam closes */toast("✓ الدرجات اتسجلت في درجات "+shortMonth(m))}catch(x){toast("ماتسجلتش، جرّب تاني")}}
 async function exLoadAns(){const e=exams.get(exSel);if(!e)return;if(exAnsImgs&&exAnsImgs.eid===e.id){exAnsImgs.show=!exAnsImgs.show;drawGrader();return}
   exAnsImgs={eid:e.id,show:true,list:Array(e.ansPages).fill("")};drawGrader();
   for(let i=0;i<e.ansPages;i++){try{const d=await db.doc("examAnsPages/"+e.id+"_"+i).get();exAnsImgs.list[i]=d.exists?d.data().data:""}catch(x){}if(exGr)drawGrader()}}
@@ -2791,10 +2793,14 @@ let fauth=null,fs=null,ROLE=null,ME=null,reqs=[],staffList=[],gDoor=lsGet("door"
 const JOIN_MODE=new URLSearchParams(location.search).has("join");
 const appUrl=()=>location.origin+location.pathname.replace(/index\.html$/,"");
 const joinUrl=()=>appUrl()+"?join";
+/* App Check (Google reCAPTCHA v3, invisible): proves requests come from these pages, not a bot. Empty key = off */
+const APPCHECK_KEY="";
+function acWire(){if(!APPCHECK_KEY||!window.firebase||firebase.__ac)return;firebase.__ac=1;const ini=firebase.initializeApp.bind(firebase);
+  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}return a}}
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 async function loadFirebase(withAuth){
   const B="https://www.gstatic.com/firebasejs/10.12.2/";
-  await loadScript(B+"firebase-app-compat.js");if(withAuth)await loadScript(B+"firebase-auth-compat.js");await loadScript(B+"firebase-firestore-compat.js");
+  await loadScript(B+"firebase-app-compat.js");if(withAuth)await loadScript(B+"firebase-auth-compat.js");await loadScript(B+"firebase-firestore-compat.js");if(APPCHECK_KEY){await loadScript(B+"firebase-app-check-compat.js");acWire()}
   if(!firebase.apps.length)firebase.initializeApp(FIREBASE_CONFIG);
   fs=firebase.firestore();try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
 }
@@ -2900,7 +2906,8 @@ function portalSubs(){if(ROLE!=="owner")return;
   db.collection("pcode").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>m.set(d.id,d.data().c));pcodes=m;renewUsedCodes();secRefresh()},()=>{});
   db.collection("tries").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>{const x=d.data();if(x&&x.sid)m.set(x.sid,{uid:d.id,...x})});triesBySid=m;renewUsedCodes();secRefresh()},()=>{});
   db.collection("sess").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>{const x=d.data();if(x&&x.sid)m.set(x.sid,{uid:d.id,n:Object.keys(x.ok||{}).length})});sessBySid=m;secRefresh()},()=>{});
-  db.collection("portal").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>{const x=d.data();if(x&&x.sid)m.set(x.sid,{uid:d.id,...x})});portalBySid=m;if(sheetId&&!$("#stuModal").hidden){const b=$("#ptlBox"),s=students.get(sheetId);if(b&&s)b.outerHTML=portalHTML(s)}},()=>{})}
+  db.collection("portal").onSnapshot(sn=>{const m=new Map();sn.docs.forEach(d=>{const x=d.data();if(x&&x.sid)m.set(x.sid,{uid:d.id,...x});if(x&&x.pw!=null&&!pwWiped.has(d.id)){pwWiped.add(d.id);d.ref.update({pw:firebase.firestore.FieldValue.delete()}).catch(()=>{})}});portalBySid=m;/* old activations kept the password in plain text: wipe it */if(sheetId&&!$("#stuModal").hidden){const b=$("#ptlBox"),s=students.get(sheetId);if(b&&s)b.outerHTML=portalHTML(s)}},()=>{})}
+const pwWiped=new Set();
 /* keep the activation keys in step with codes and parent phones */
 async function syncPortalKeys(){if(ROLE!=="owner"||!db)return;
   try{const sn=await db.collection("portalKeys").get(),have=new Map();sn.docs.forEach(d=>have.set(d.id,d.data()));
@@ -2947,7 +2954,7 @@ function portalHTML(s){if(!s.code)return`<div id="ptlBox"></div>`;const p=portal
   const sec=pc?`<div class="ptl2"><div class="r"><span>🔒 كود الدخول <span class="pcode">${used?"…":esc(pc)}</span> <small>${!ptCfg.mfa?"(الحماية مقفولة من الإعدادات)":used?"اتستخدم، بيتعمل كود جديد":"بيشتغل مرة واحدة"}</small></span>${to2&&!used?`<a class="btn sm" href="${waLink(to2,loginCodeMsg(s,pc))}" target="_blank" rel="noopener" data-lc="1">ابعت كود الدخول</a>`:""}<button class="btn soft sm" type="button" data-pt="newpc">كود جديد</button></div>
     ${lk?`<div class="r"><span class="bad">⛔ مقفول: اتكتب كود الدخول غلط ${fmt(tr.n)} مرات</span><button class="btn sm" type="button" data-pt="unlock">افتح القفل</button></div>`:tr&&tr.n?`<div class="r"><span>⚠ ${fmt(tr.n)} ${tr.n===1?"محاولة غلط":"محاولات غلط"} من ${fmt(ptCfg.max)}</span><button class="btn soft sm" type="button" data-pt="unlock">صفّر العدّاد</button></div>`:""}
     ${se&&se.n?`<div class="r"><span>📱 داخل من ${fmt(se.n)} ${se.n===1?"جهاز":"أجهزة"}</span><button class="del sm" type="button" data-pt="kick">اخرجه من كل الأجهزة</button></div>`:""}</div>`:"";
-  if(p)return `<div class="ptl on" id="ptlBox"><span class="ptl-i">🎓</span><div class="ptl-t"><b>المنصة مفعّلة</b><small>كود <span class="code">${esc(s.code)}</span> · الباسورد <span class="code pw">${esc(p.pw||"—")}</span></small></div><div class="ptl-a">${send}<button class="del sm" type="button" data-pt="reset">امسح الباسورد</button></div>${sec}</div>`;
+  if(p)return `<div class="ptl on" id="ptlBox"><span class="ptl-i">🎓</span><div class="ptl-t"><b>المنصة مفعّلة</b><small>كود <span class="code">${esc(s.code)}</span></small></div><div class="ptl-a">${send}<button class="del sm" type="button" data-pt="reset">امسح الباسورد</button></div>${sec}</div>`;
   return `<div class="ptl" id="ptlBox"><span class="ptl-i">🎓</span><div class="ptl-t"><b>المنصة لسه متفعّلتش</b><small>${phone10(s.parentPhone)?"بيفعّلها بكوده + رقم ولي الأمر":"ضيف رقم ولي الأمر الأول عشان يقدر يفعّلها"}</small></div><div class="ptl-a">${send}</div>${sec}</div>`}
 /* a login code works once: as soon as it's used, a new one is made here automatically */
 const renewing=new Set();

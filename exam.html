@@ -83,6 +83,8 @@ h1{font-size:22px;margin:0;line-height:1.35}
 .sec-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 2px -2px}.sec-h b{font-size:17px;color:var(--mint)}
 .sec-pg{margin-inline-start:auto;border:1px solid var(--line);background:var(--vio-s);color:var(--vio);font:inherit;font-size:13px;font-weight:700;border-radius:999px;padding:6px 12px;cursor:pointer}
 #mine{display:grid;gap:10px;margin-top:12px}.opt.ro{cursor:default;pointer-events:none;display:grid;place-items:center}
+.opt.ro.right{box-shadow:inset 0 0 0 2.5px var(--mint);color:var(--mint)}.opt.ro.right[aria-pressed=true]{background:var(--mint);color:#04241c}.opt.ro.wrong[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:#fff}
+.ro-key{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.ro-key .opt{width:30px;height:30px;min-height:0;padding:0;font-size:14px}
 .ro-txt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.7}
 .ro-mk{font-weight:800;font-family:var(--mono);border-radius:999px;padding:2px 10px}.ro-mk.ok{color:var(--mint);background:color-mix(in srgb,var(--mint) 15%,transparent)}.ro-mk.half{color:var(--amber);background:color-mix(in srgb,var(--amber) 15%,transparent)}.ro-mk.no{color:var(--bad);background:color-mix(in srgb,var(--bad) 15%,transparent)}
 .q{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;gap:10px}
@@ -152,7 +154,13 @@ button:disabled{cursor:not-allowed}
 <div class="ov" id="ov" hidden><div class="card" id="ovBox"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
 <script>
+/* App Check (Google reCAPTCHA v3, invisible): proves requests come from these pages, not a bot. Empty key = off */
+const APPCHECK_KEY="";
+function acWire(){if(!APPCHECK_KEY||!window.firebase||firebase.__ac)return;firebase.__ac=1;const ini=firebase.initializeApp.bind(firebase);
+  firebase.initializeApp=(c,n)=>{const a=ini(c,n);try{a.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(APPCHECK_KEY),true)}catch(e){}return a}}
+acWire();
 /* same Firebase project as the Mr J app; students never sign in — the student code + the exam code ARE the key */
 const FIREBASE_CONFIG={apiKey:"AIzaSyC_6SZm-yuApkiq5SBsGRgu5gJzkuJNZyE",authDomain:"mr-j-db42a.firebaseapp.com",projectId:"mr-j-db42a",storageBucket:"mr-j-db42a.firebasestorage.app",messagingSenderId:"82946343696",appId:"1:82946343696:web:c4c828357e43ea58cb5b95"};
 const BASE="t/main",TEACHER="أ/ محمد جمال",PHONE="01069982196";
@@ -389,13 +397,14 @@ async function doneScreen(byTime,byLeave){finished=true;clearInterval(tick);if(!
   show(head()+`<div class="card center"><div class="ok-ic">✓</div><h1>${byLeave?"الامتحان اتسلّم لوحده":byTime?"الوقت خلص":"اتسلّم الامتحان"}</h1>${byLeave?`<p class="hint" style="color:var(--amber)">عشان خرجت من صفحة الامتحان ${TX(MAXL())}.</p>`:""}
     <p class="hint">${byTime?"إجاباتك اللي اتحفظت وصلت للمستر.":"إجاباتك وصلت للمستر، وهو اللي هيصححها."}</p><div id="res"></div></div><div id="mine"></div>`+foot());
   let G=null;if(EX.published){try{const g=await D("examGrades/"+AID).get();if(g.exists){G=g.data();$("#res").innerHTML=`<p class="hint" style="margin-top:8px">درجتك</p><div class="score">${ar(G.total)} / ${ar(EX.total)}</div>`}}catch(e){}}
-  $("#mine").innerHTML=mySheet((SUB&&SUB.answers)||answers||{},G);
+  let K=null;if(EX.published&&now()>ms(EX.closeAt)){try{const k=await D("examAns/"+EID).get();if(k.exists)K=k.data().key||null}catch(e){}}
+  $("#mine").innerHTML=mySheet((SUB&&SUB.answers)||answers||{},G,K);
 }
 /* after submitting: the student's own answers, read-only (+ the mark of each question once the grades are out) */
-function mySheet(A,G){const M=(G&&G.marks)||{};
-  return `<div class="sec-h"><b>إجاباتك</b><small class="hint" style="margin-inline-start:auto">للعرض بس، مفيش تعديل</small></div>`+qs().map((q,i)=>{const a=A[i],L=LET[q.L||EX.letters]||LET.ar,mk=M[i];let body;
-    if(q.t==="mcq")body=`<div class="opts">${L.slice(0,q.o||4).map((x,k)=>`<span class="opt ro" aria-pressed="${a===k}">${x}</span>`).join("")}</div>`;
-    else if(q.t==="tf")body=`<div class="opts"><span class="opt ro" aria-pressed="${a===0}">✓ صح</span><span class="opt ro" aria-pressed="${a===1}">✗ غلط</span></div>`;
+function mySheet(A,G,K){const M=(G&&G.marks)||{},R=i=>K&&K[i]!=null?+K[i]:null,cls=(i,k,a)=>{const r=R(i);return r==null?"":r===k?" right":a===k?" wrong":""};
+  return `<div class="sec-h"><b>إجاباتك</b><small class="hint" style="margin-inline-start:auto">للعرض بس، مفيش تعديل</small></div>${K?`<p class="hint ro-key"><span class="opt ro right">✓</span> الإجابة الصح <span class="opt ro wrong" aria-pressed="true">✗</span> إجابتك لو كانت غلط</p>`:""}`+qs().map((q,i)=>{const a=A[i],L=LET[q.L||EX.letters]||LET.ar,mk=M[i];let body;
+    if(q.t==="mcq")body=`<div class="opts">${L.slice(0,q.o||4).map((x,k)=>`<span class="opt ro${cls(i,k,a)}" aria-pressed="${a===k}">${x}</span>`).join("")}</div>`;
+    else if(q.t==="tf")body=`<div class="opts"><span class="opt ro${cls(i,0,a)}" aria-pressed="${a===0}">✓ صح</span><span class="opt ro${cls(i,1,a)}" aria-pressed="${a===1}">✗ غلط</span></div>`;
     else if(q.t==="text")body=typeof a==="string"&&a.trim()?`<div class="ro-txt" dir="auto">${esc(a)}</div>`:"";
     else{const n=((a&&a.p)||[]).length;body=n?`<p class="hint">📷 رفعت ${ar(n)} ${n===1?"صورة":"صور"}</p>`:""}
     return (q.g?`<div class="sec-h"><b>${esc(q.g)}</b></div>`:"")+`<div class="q"><div class="q-h"><span class="q-n">${esc(q.l||String(i+1))}</span>${body?"":`<b style="font-size:14px;color:var(--muted)">ماجاوبتش</b>`}<small${mk!=null?` class="ro-mk ${+mk>=+q.m?"ok":+mk>0?"half":"no"}"`:""}>${mk!=null?`${ar(mk)} / ${ar(q.m)}`:`${ar(q.m)} ${q.m==1?"درجة":"درجات"}`}</small></div>${body}</div>`}).join("")
