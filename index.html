@@ -709,6 +709,7 @@ nav.tabbar.dock button{font-size:10.5px;white-space:nowrap}
 .exsec .ex-add{grid-template-columns:1fr 1fr auto}.exsec .ex-add select{grid-column:1/-1}
 .ex-snew{justify-self:stretch;border-style:dashed!important}
 .g-reset{display:grid;gap:4px;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}.g-reset .btn{justify-self:start}.g-reset .btn.confirm{background:var(--bad)!important;color:#fff;border-color:var(--bad)!important}
+.ex-paper{display:flex;gap:6px;align-items:center}.ex-paper input{width:74px;text-align:center;padding:7px 4px}
 .gq-sec{font-weight:800;color:var(--accent);margin:6px 2px -2px;font-size:15px}
 .ex-add label{display:grid;gap:3px;font-size:11.5px;color:var(--muted);font-weight:700}
 .ex-add .btn{justify-self:stretch;padding:9px 14px}
@@ -1201,7 +1202,7 @@ button:disabled{cursor:not-allowed}
       <p class="hint">اكتبه في ورقة واحفظه كويس. هتدخل بيه من أي موبايل، ولو نسيته مش هتعرف تدخل.</p>
       <div class="prow"><button class="btn soft" id="ocRand" type="button">🎲 كود عشوائي قوي</button><button class="btn" id="ocSave" type="button">غيّر الكود</button></div></div></details>
     <button class="btn soft signout" id="signOut" type="button">خروج من الحساب</button>
-    <p class="ver">MR-J · v9.1</p>
+    <p class="ver">MR-J · v9.2</p>
   </div>
   <div class="backup" id="backupBox"><button class="btn soft" id="backupBtn" type="button">صورة بيانات الشهر</button><span class="hint" id="backupHint">صورة فيها كل الطلبة: الفلوس والحضور والدرجات للشهر ده</span></div>
 </main></div>
@@ -2494,7 +2495,7 @@ function startApp(){
    subs/{same}       the student's answers + timer · subPhotos/… his photos · examGrades/{same} your marks */
 const EX_LET={ar:["أ","ب","ج","د","هـ","و"],en:["a","b","c","d","e","f"],num:["1","2","3","4","5","6"]};
 const EX_T={mcq:"اختيار",tf:"صح وغلط",text:"كتابة",photo:"صورة"};
-let exams=new Map(),exSel=null,exEd=null,exTab="codes",exSubs=new Map(),exGrades=new Map(),exKey=null,exUnsubs=[],exGr=null,exPhotoCache={},exAnsImgs=null,exBusy=false,exConfirm=null,exClock=null;
+let exams=new Map(),exSel=null,exEd=null,exTab="codes",exSubs=new Map(),exGrades=new Map(),exPaper=null,exKey=null,exUnsubs=[],exGr=null,exPhotoCache={},exAnsImgs=null,exBusy=false,exConfirm=null,exClock=null;
 const exUrl=id=>appUrl()+"exam.html?e="+id;
 const tsMs=t=>t&&t.toMillis?t.toMillis():Number(t)||0;
 const exTotal=qs=>(qs||[]).reduce((a,q)=>a+(Number(q.m)||0),0);
@@ -2560,12 +2561,17 @@ function exDetailHTML(e){const st=exStatus(e),[t,c]=EX_ST[st],S=exStudents(e),pi
   else{
     const manual=(e.qs||[]).some(q=>!exAuto(q)),todo=S.filter(s=>{const x=subOf(s);return x&&["sub","late"].includes(subState(x,e))&&!exGrades.has(x.aid)});
     if(todo.length&&!manual)h+=`<button class="btn" type="button" data-x="autoall">صحّح الـ ${fmt(todo.length)} أوتوماتيك</button>`;
-    h+=`<div class="bklist">`+S.map(s=>{const x=subOf(s),ss=subState(x,e),[lt,lc]=SUB_ST[ss],g=x&&exGrades.get(x.aid),lv=x&&(x.leaves||[]).filter(y=>!y.p).length;
+    h+=`<p class="hint">اللي ماعرفش يمتحن أونلاين وامتحن ورقي: دوس «درجة ورقي» جنبه واكتب درجته، وهتتسجل وتدخل في الترتيب زي الباقي.</p><div class="bklist">`+S.map(s=>{const x=subOf(s),ss=subState(x,e),[lt,lc]=SUB_ST[ss],lv=x&&(x.leaves||[]).filter(y=>!y.p).length;
+      /* no online attempt: the mark of his paper exam, kept with the online marks so «سجّل الدرجات» includes it */
+      if(!x){const pg=exGrades.get(exPaperId(e,s));if(exPaper===s.id)return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small>درجة الامتحان الورقي من ${fmt(e.total)}</small></div><div class="bka ex-paper"><input type="number" inputmode="decimal" min="0" max="${e.total}" step="0.5" id="exPaperIn" value="${pg?pg.total:""}" aria-label="الدرجة"><button class="btn sm" type="button" data-x="psave" data-sid="${esc(s.id)}">حفظ</button>${pg?`<button class="btn soft sm" type="button" data-x="pdel" data-sid="${esc(s.id)}">مسح</button>`:""}<button class="btn soft sm" type="button" data-x="pcancel">✕</button></div></div>`;
+        return `<div class="bk ex-row"><div class="ex-rn"><b>${esc(s.name)}</b><small><span class="ex-st sm ${pg?"ok":lc}">${pg?"📝 امتحن ورقي":lt}</span></small></div><div class="bka">${pg?`<b class="ex-sc">${fmt(pg.total)}<small>/${fmt(e.total)}</small></b>`:""}<button class="btn soft sm" type="button" data-x="paper" data-sid="${esc(s.id)}">${pg?"تعديل":"درجة ورقي"}</button></div></div>`}
+      const g=exGrades.get(x.aid);
       return `<div class="bk ex-row${x&&ss!=="on"?" tap":""}"${x&&ss!=="on"?` data-x="grade" data-aid="${esc(x.aid)}"`:""}><div class="ex-rn"><b>${esc(s.name)}</b><small><span class="ex-st sm ${lc}">${lt}</span>${lv?` <span class="ex-lv">⚠ خرج ${fmt(lv)} ${lv===1?"مرة":"مرات"}</span>`:""}</small></div><div class="bka">${g?`<b class="ex-sc">${fmt(g.total)}<small>/${fmt(e.total)}</small></b>`:x&&ss!=="on"?`<span class="btn sm">صحّح</span>`:""}</div></div>`}).join("")+`</div>`;
     const anyG=exGrades.size;
     h+=`<div class="card ex-pub"><b>${e.published?"✓ الدرجات اتسجلت في درجات "+esc(shortMonth(e.month)):"تسجيل الدرجات"}</b><p class="hint">${e.published?"لو عدّلت درجة حد بعد كده دوس تاني عشان تتحدّث. الطالب يقدر يشوف درجته من لينك الامتحان.":"بعد ما تصحح، دوس هنا والدرجات تتسجل في «الدرجات» بتاعة شهر "+esc(shortMonth(e.month))+" وتدخل في تقارير أولياء الأمور."}</p>
       <button class="btn${exConfirm==="pub"?" confirm":""}" type="button" data-x="pub"${anyG?"":" disabled"}>${exConfirm==="pub"?"فيه طلبة سلّموا وماتصححوش، دوس تاني":e.published?"حدّث الدرجات":"سجّل الدرجات"}</button></div>`}
   return h}
+const exPaperId=(e,s)=>e.id+"_paper_"+s.id;
 function exMsg(e,s){const tch=APP.teacher||THEME.teacher,M=Number.isFinite(+e.maxLeaves)?+e.maxLeaves:3,TX=n=>n==1?"مرة واحدة":n==2?"مرتين":fmt(n)+" مرات",ph=(e.qs||[]).some(q=>q.t==="photo");return `أهلاً ${s.name.split(" ")[0]} 👋
 عندك امتحان «${e.title}» مع ${tch} على المنصة 📝
 📅 ${exWhen(e)}
@@ -2752,6 +2758,12 @@ $("#examsView").addEventListener("click",async ev=>{const b=ev.target.closest("[
   if(x==="sent"&&e){const sid=b.dataset.sid;setTimeout(()=>db.doc("examKeys/"+e.id).set({sent:{[sid]:true}},{merge:true}).catch(()=>{}),300);return}
   if(x==="copy"&&e){const s=students.get(b.dataset.sid);if(!s)return;try{await navigator.clipboard.writeText(exMsg(e,s));toast("الرسالة اتنسخت · مفيش رقم للطالب ده")}catch(y){toast("مفيش رقم للطالب، ضيفه من بطاقة الطالب")}return}
   if(x==="grade"){exGrade(b.dataset.aid);return}
+  if(x==="paper"){exPaper=b.dataset.sid;renderExams(true);setTimeout(()=>{const i=$("#exPaperIn");i&&i.focus()},50);return}
+  if(x==="pcancel"){exPaper=null;renderExams(true);return}
+  if((x==="psave"||x==="pdel")&&e){const s=students.get(b.dataset.sid);if(!s)return;const id=exPaperId(e,s);
+    if(x==="pdel"){exPaper=null;exGrades.delete(id);db.doc("examGrades/"+id).delete().catch(()=>{});renderExams(true);toast("اتمسحت");return}
+    const v=Number(enD($("#exPaperIn").value).replace(/[^\d.]/g,""));if($("#exPaperIn").value.trim()===""||!isFinite(v)||v<0||v>Number(e.total)){toast(`اكتب درجة من ٠ لـ ${fmt(e.total)}`);return}
+    const d={eid:e.id,sid:s.id,name:s.name,marks:{},total:v,outOf:e.total,note:"امتحن ورقي",paper:true,at:Date.now()};exGrades.set(id,{...d,aid:id});exPaper=null;db.doc("examGrades/"+id).set(d).catch(()=>toast("ماتحفظتش، جرّب تاني"));renderExams(true);toast(`${s.name.split(" ")[0]}: ${fmt(v)} من ${fmt(e.total)} ✓`);return}
   if(x==="autoall"){b.disabled=true;await exAutoAll();return}
   if(x==="pub"){exPublish();return}
   if(!exEd)return;const E=exEd;
